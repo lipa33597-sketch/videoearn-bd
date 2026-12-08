@@ -418,9 +418,29 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
 }[c]));
 
 function toast(msg){
- el("toast").textContent=String(msg);
- el("toast").style.display="block";
- setTimeout(()=>el("toast").style.display="none",3500);
+ const box=el("toast");
+ if(!box)return;
+
+ box.textContent=String(msg);
+ box.style.display="block";
+ box.style.position="fixed";
+ box.style.left="50%";
+ box.style.top="45%";
+ box.style.bottom="auto";
+ box.style.transform="translate(-50%,-50%)";
+ box.style.zIndex="999999";
+ box.style.width="calc(100% - 32px)";
+ box.style.maxWidth="420px";
+ box.style.textAlign="center";
+ box.style.padding="16px";
+ box.style.borderRadius="12px";
+ box.style.background="#252238";
+ box.style.color="#fff";
+
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>{
+  box.style.display="none";
+ },6000);
 }
 
 function toggleMenu(){
