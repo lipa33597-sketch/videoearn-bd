@@ -907,28 +907,49 @@ async function homePanel(){
   </button>
  `;
  }
- async function createAccount(){
+ 
+async function createAccount(){
  if(!isAdmin)return toast("Admin permission required");
+
  const name=el("newName").value.trim();
  const phone=el("newPhone").value.trim();
  const password=el("newPassword").value;
  const role=el("newRole").value;
- if(!name||!phone||password.length<6)return toast("সব তথ্য সঠিকভাবে দিন");
+
+ if(!name||!phone||password.length<6){
+  return toast("সব তথ্য সঠিকভাবে দিন");
+ }
 
  const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError||!session?.access_token)return toast("Admin login session পাওয়া যায়নি");
 
- const {data,error}=await db.functions.invoke(CREATE_ACCOUNT_FUNCTION,{
+ if(sessionError||!session?.access_token){
+  return toast("Admin login session পাওয়া যায়নি");
+ }
+
+ const functionName =
+  role==="user"
+   ? CREATE_ACCOUNT_FUNCTION
+   : "create-staff-account-v2";
+
+ const {data,error}=await db.functions.invoke(functionName,{
   body:{name,phone,password,role},
-  headers:{Authorization:"Bearer "+session.access_token}
+  headers:{
+   Authorization:"Bearer "+session.access_token
+  }
  });
 
  if(error){
   let details=error.message;
-  try{const response=await error.context.json();details=response.error||JSON.stringify(response);}catch(e){}
+
+  try{
+   const response=await error.context.json();
+   details=response.error||JSON.stringify(response);
+  }catch(e){}
+
   console.error("Create ID failed:",details);
   return toast("ID তৈরি হয়নি: "+details);
  }
+
  toast(data?.message||"ID তৈরি হয়েছে");
 }
   
