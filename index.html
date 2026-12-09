@@ -512,7 +512,7 @@ async function login(){
 
 if(error){
   el("passwordError").style.display = "block";
-  el("passwordError").textContent = "আপনার পাসওয়ার্ডটি সঠিক নয়";
+  el("passwordError").textContent = "Login Error: " + error.message;
   return;
 }
 
