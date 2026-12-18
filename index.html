@@ -535,22 +535,33 @@ el("passwordError").style.display = "none";
  }
  await openDashboard(user);
 }
+
 window.login = login;
+
 async function register(){
  const name=el("regName").value.trim();
  const phone=el("regPhone").value.trim();
  const password=el("regPassword").value;
  const referral=el("regReferral").value.trim();
 
- if(!name||!phone||password.length<6)return toast("সঠিক তথ্য দিন। Password কমপক্ষে ৬ অক্ষর হতে হবে।");
+ if(!name||!phone||password.length<6){
+  return toast("সঠিক তথ্য দিন। Password কমপক্ষে ৬ অক্ষর হতে হবে।");
+ }
 
- const {error}=await db.auth.signUp({
-  email:phoneEmail(phone),password,
-  options:{data:{full_name:name,phone:phone,referral_code:referral}}
+ const {data,error}=await db.functions.invoke("smart-api",{
+  body:{
+   name:name,
+   phone:phone,
+   password:password,
+   referral_code:referral
+  }
  });
- if(error)return toast(error.message);
 
- toast("Registration সম্পন্ন। প্রয়োজন হলে Email confirmation করুন।");
+ if(error){
+  return toast("Registration Error: "+error.message);
+ }
+
+ toast("Registration সম্পন্ন। Admin Active করলে Login করতে পারবেন।");
  selectedLoginRole="user";
  showLogin();
 }
