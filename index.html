@@ -939,6 +939,7 @@ async function homePanel(){
  `;
  }
  
+
 async function createAccount(){
  if(!isAdmin)return toast("Admin permission required");
 
@@ -957,13 +958,14 @@ async function createAccount(){
   return toast("Admin login session পাওয়া যায়নি");
  }
 
- const functionName =
-  role==="user"
-   ? CREATE_ACCOUNT_FUNCTION
-   : "create-staff-account-v2";
-
- const {data,error}=await db.functions.invoke(functionName,{
-  body:{name,phone,password,role},
+ const {data,error}=await db.functions.invoke("staff-api",{
+  body:{
+   name:name,
+   phone:phone,
+   password:password,
+   role:role,
+   status:"active"
+  },
   headers:{
    Authorization:"Bearer "+session.access_token
   }
