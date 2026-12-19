@@ -2582,7 +2582,10 @@ el("panel").innerHTML = `
         Save Meet Link
       </button>
 
-      <button onclick="toggleTrainingClass(${c.id},${!c.is_active})"
+      <button onclick="deleteTrainingClass(${c.id})"
+  style="width:100%;padding:11px;background:#dc2626;color:white;border:0;border-radius:8px;margin-top:8px">
+  Delete Class
+</button>
         style="width:100%;padding:11px;background:${c.is_active ? '#dc2626' : '#16a34a'};color:white;border:0;border-radius:8px">
         ${c.is_active ? "বন্ধ করুন" : "চালু করুন"}
       </button>
