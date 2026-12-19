@@ -2680,6 +2680,22 @@ async function renameTrainingClass(id) {
   alert("ক্লাসের নাম পরিবর্তন হয়েছে!");
   adminTraining();
 }
+ async function deleteTrainingClass(id) {
+  if (!confirm("আপনি কি এই ক্লাসটি মুছে ফেলতে চান?")) return;
+
+  const { error } = await db
+    .from("training_classes")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Delete Error: " + error.message);
+    return;
+  }
+
+  alert("ক্লাস মুছে ফেলা হয়েছে!");
+  adminTraining();
+ }
  
 // ON / OFF CLASS
 async function toggleTrainingClass(id, active) {
