@@ -1567,7 +1567,7 @@ async function submitQuizAnswer(option) {
   try {
     const { data, error } = await db.rpc("claim_quiz_reward", {
       p_session_id: currentQuizSession,
-      p_selected_option: option
+      p_answer: option
     });
 
     if (error) throw error;
