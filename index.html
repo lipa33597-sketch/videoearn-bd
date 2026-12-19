@@ -577,9 +577,38 @@ if(error){
   return toast("Registration Error: "+details);
 }
 
- toast("Registration সম্পন্ন। Admin Active করলে Login করতে পারবেন।");
- selectedLoginRole="user";
- showLogin();
+ 
+selectedLoginRole="user";
+
+const studentId = data?.referral_code || data?.data?.referral_code || "পাওয়া যায়নি";
+
+el("auth").innerHTML = `
+ <div style="max-width:480px;margin:25px auto;padding:25px;background:white;border-radius:16px;color:#222;text-align:center;box-shadow:0 5px 20px #0002">
+  <h2 style="color:#16a34a">রেজিস্ট্রেশন সফল হয়েছে! 🎉</h2>
+  <p>রেজিস্ট্রেশন ও ফরম সাবমিট সম্পন্ন হয়েছে!</p>
+  <p>আপনার Account সফলভাবে তৈরি হয়েছে।</p>
+
+  <div style="text-align:left;background:#f3f4f6;padding:15px;border-radius:10px;line-height:2">
+   <b>Student ID:</b> ${esc(String(studentId))}<br>
+   <b>Name:</b> ${esc(name)}<br>
+   <b>Login Phone:</b> ${esc(phone)}<br>
+   <b>WhatsApp:</b> ${esc(phone)}<br>
+   <b>Referral Code:</b> ${esc(String(studentId))}<br>
+   <b>Account Status:</b>
+   <span style="color:#dc2626">Inactive (Admin Activation Pending)</span>
+  </div>
+
+  <p style="margin-top:15px">
+   আপনি এখনই Phone Number ও Password দিয়ে Login করতে পারবেন।
+   তবে Admin Active না করা পর্যন্ত Account ব্যবহার করতে পারবেন না।
+  </p>
+
+  <button onclick="selectedLoginRole='user';showLogin()"
+   style="width:100%;padding:14px;background:#2563eb;color:white;border:0;border-radius:10px;font-weight:bold">
+   → এখনই লগইন করুন (Login)
+  </button>
+ </div>
+`;
 }
 
 async function logout(){
