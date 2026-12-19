@@ -2806,6 +2806,39 @@ async function userInbox() {
     `).join("");
   }
 
+function withdrawalList(items) {
+    if (!items.length) return "<p>কোনো Withdraw History নেই</p>";
+
+    return items.map(x => {
+      const status = String(x.status || "").toLowerCase();
+
+      let statusText = "⏳ Pending (অনুমোদনের অপেক্ষায়)";
+      let statusColor = "#92400e";
+      let statusBg = "#fef3c7";
+
+      if (status === "approved") {
+        statusText = "✅ Approved (অনুমোদিত)";
+        statusColor = "#15803d";
+        statusBg = "#dcfce7";
+      } else if (status === "rejected") {
+        statusText = "❌ Rejected (বাতিল)";
+        statusColor = "#b91c1c";
+        statusBg = "#fee2e2";
+      }
+
+      return `
+        <div style="padding:12px;background:white;border-radius:10px;margin:8px 0">
+          <b>${money(x.amount)}</b>
+          <p>${x.payment_method} - ${x.payment_number}</p>
+          <p style="display:inline-block;padding:5px 10px;border-radius:8px;background:${statusBg};color:${statusColor};font-weight:bold">
+            ${statusText}
+          </p>
+          <small>${date(x.created_at)}</small>
+        </div>
+      `;
+    }).join("");
+}
+
   panel.innerHTML = `
     <h2>Inbox & History</h2>
 
