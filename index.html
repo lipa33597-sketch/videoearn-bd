@@ -1104,7 +1104,7 @@ async function adjustUserBalance(userId,action){
    return;
  }
 
- alert("সফল হয়েছে! নতুন ব্যালেন্স: "+data+" টাকা");
+ alert("সফল হয়েছে! নতুন ব্যালেন্স: "+(data?.new_balance ?? data?.balance ?? data)+" টাকা");
  await usersPanel();
 }
 
