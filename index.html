@@ -2561,7 +2561,14 @@ el("panel").innerHTML = `
 
   ${data.map(c => `
     <div style="background:white;padding:14px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001">
-      <b>${c.class_name}</b>
+      <input id="training-name-${c.id}" 
+  value="${c.class_name}"
+  style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #ddd;border-radius:8px">
+
+<button onclick="renameTrainingClass(${c.id})"
+  style="width:100%;padding:11px;background:#7c3aed;color:white;border:0;border-radius:8px;margin-bottom:8px">
+  নাম পরিবর্তন করুন
+</button>
       <p style="color:#64748b">
         Status: ${c.is_active ? "Active" : "Inactive"}
       </p>
@@ -2649,7 +2656,28 @@ async function addTrainingClass() {
   alert("নতুন ক্লাস যোগ হয়েছে!");
   adminTraining();
 }
+async function renameTrainingClass(id) {
+  const name = el("training-name-" + id).value.trim();
 
+  if (!name) {
+    alert("ক্লাসের নাম লিখুন");
+    return;
+  }
+
+  const { error } = await db
+    .from("training_classes")
+    .update({ class_name: name })
+    .eq("id", id);
+
+  if (error) {
+    alert("Rename Error: " + error.message);
+    return;
+  }
+
+  alert("ক্লাসের নাম পরিবর্তন হয়েছে!");
+  adminTraining();
+}
+ 
 // ON / OFF CLASS
 async function toggleTrainingClass(id, active) {
   const { error } = await db
