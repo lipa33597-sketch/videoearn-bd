@@ -1283,6 +1283,37 @@ function renderVideos() {
 }
 
 // YOUTUBE VIDEO ID
+ // LIVE LEARNING
+async function userLiveLearning() {
+  const { data, error } = await db
+    .from("training_classes")
+    .select("*")
+    .eq("is_active", true)
+    .order("id", { ascending: true });
+
+  if (error) {
+    el("panel").innerHTML = "<h3>Live Learning Load Error</h3><p>" + error.message + "</p>";
+    return;
+  }
+
+  const classes = data || [];
+
+  el("panel").innerHTML = `
+    <h2>Live Learning</h2>
+    <p>Join your classes through Google Meet.</p>
+
+    ${classes.length ? classes.map(c => `
+      <div style="background:white;padding:14px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001">
+        <h3>${c.class_name}</h3>
+        <p>Google Meet Class</p>
+        <a href="${c.meet_link}" target="_blank" rel="noopener noreferrer"
+          style="display:block;text-align:center;padding:11px;background:#2563eb;color:white;border-radius:8px;text-decoration:none">
+          Join Google Meet
+        </a>
+      </div>
+    `).join("") : "<p>এখনো কোনো Active ক্লাস নেই।</p>"}
+  `;
+}
 function getYouTubeId(url) {
   try {
     const u = new URL(url);
