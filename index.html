@@ -2615,6 +2615,41 @@ alert("Database Save Successful");
 adminTraining();
 }
 
+async function addTrainingClass() {
+  const name = el("new-training-name").value.trim();
+  let link = el("new-training-link").value.trim();
+
+  if (!name) {
+    alert("ক্লাসের নাম লিখুন");
+    return;
+  }
+
+  if (link && !/^https?:\/\//i.test(link)) {
+    link = "https://" + link;
+  }
+
+  if (link && !/^https:\/\/meet\.google\.com\/[a-z0-9-]+\/?$/i.test(link)) {
+    alert("সঠিক Google Meet Link দিন");
+    return;
+  }
+
+  const { error } = await db
+    .from("training_classes")
+    .insert({
+      class_name: name,
+      meet_link: link || null,
+      is_active: true
+    });
+
+  if (error) {
+    alert("Add Error: " + error.message);
+    return;
+  }
+
+  alert("নতুন ক্লাস যোগ হয়েছে!");
+  adminTraining();
+}
+
 // ON / OFF CLASS
 async function toggleTrainingClass(id, active) {
   const { error } = await db
