@@ -508,7 +508,14 @@ async function login(){
  const password=el("loginPassword").value;
  if(!phone||!password)return toast("মোবাইল ও Password দিন");
 
- const {data,error}=await db.auth.signInWithPassword({email:phoneEmail(phone),password});
+ const loginEmail = phone.includes("@")
+ ? phone.trim().toLowerCase()
+ : phoneEmail(phone);
+
+const {data,error}=await db.auth.signInWithPassword({
+ email:loginEmail,
+ password:password
+});
 
 if(error){
   el("passwordError").style.display = "block";
