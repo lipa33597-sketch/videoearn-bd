@@ -1258,38 +1258,42 @@ async function changeStatus(uid, status){
  await usersPanel();
 }
 
-
 // ADMIN BALANCE CONTROL
 async function adjustUserBalance(userId,action){
  if(!isAdmin)return toast("Admin only");
 
- const amount=Number(prompt(
-   action==="add"?"কত টাকা যোগ করবেন?":"কত টাকা কমাবেন?"
- ));
+ let amount=0;
 
- if(!Number.isFinite(amount)||amount<=0){
+ if(["add","deduct","set"].includes(action)){
+  amount=Number(prompt("টাকার পরিমাণ লিখুন:"));
+
+  if(!Number.isFinite(amount)||amount<0){
    return alert("সঠিক টাকার পরিমাণ দিন।");
+  }
  }
 
- const description=prompt("টাকা পরিবর্তনের কারণ লিখুন:")||"Admin balance adjustment";
+ const labels={
+  check:"ব্যালেন্স দেখুন",
+  add:"ব্যালেন্স যোগ",
+  deduct:"ব্যালেন্স কমানো",
+  set:"ব্যালেন্স নির্ধারণ",
+  delete:"ব্যালেন্স শূন্য করা"
+ };
 
- const actionName=action==="add"?"যোগ":"কমানো";
+ if(!confirm("আপনি কি "+labels[action]+" করতে চান?"))return;
 
- if(!confirm("আপনি কি "+amount+" টাকা "+actionName+" করতে চান?"))return;
-
- const {data,error}=await db.rpc("admin_adjust_wallet",{
-   p_user_id:userId,
-   p_amount:amount,
-   p_action:action,
-   p_description:description
+ const {data,error}=await db.rpc("admin_manage_wallet_balance",{
+  p_user_id:userId,
+  p_action:action,
+  p_amount:amount
  });
 
  if(error){
-   alert("সমস্যা হয়েছে: "+error.message);
-   return;
+  alert("সমস্যা হয়েছে: "+error.message);
+  return;
  }
 
- alert("সফল হয়েছে! নতুন ব্যালেন্স: "+(data?.new_balance ?? data?.balance ?? data)+" টাকা");
+ alert("বর্তমান ব্যালেন্স: "+data.balance+" টাকা");
  await usersPanel();
 }
 
