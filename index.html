@@ -780,6 +780,68 @@ if(tab==="logout")return await logout();
   p.innerHTML=`<div class="notice">Error: ${esc(e.message||e)}<br>Database table, column অথবা RPC যাচাই করুন।</div>`;
  }
 }
+ 
+ // USER MANAGEMENT
+async function usersPanel(){
+ if(!isAdmin)return toast("Admin only");
+
+ const {data,error}=await db
+  .from("user_accounts")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(300);
+
+ if(error){
+  alert("User List Error: "+error.message);
+  return;
+ }
+
+ cachedUsers=data||[];
+
+ el("panel").innerHTML=`
+  <h2>Manage Accounts</h2>
+  <input id="searchUser"
+   placeholder="নাম বা ফোন দিয়ে খুঁজুন"
+   oninput="filterUsers()">
+  <div id="userRows"></div>
+ `;
+
+ renderUsers(cachedUsers);
+}
+
+function filterUsers(){
+ const q=(el("searchUser")?.value||"")
+  .toLowerCase().trim();
+
+ const filtered=(cachedUsers||[]).filter(u=>
+  String(u.full_name||"").toLowerCase().includes(q) ||
+  String(u.phone||"").toLowerCase().includes(q)
+ );
+
+ renderUsers(filtered);
+}
+
+function renderUsers(rows){
+ const box=el("userRows");
+ if(!box)return;
+
+ box.innerHTML=rows.length?
+ `<div class="tablewrap"><table>
+ <tr>
+  <th>Name</th>
+  <th>Phone</th>
+  <th>Role</th>
+  <th>Status</th>
+ </tr>
+ ${rows.map(u=>`<tr>
+  <td>${esc(u.full_name||"")}</td>
+  <td>${esc(u.phone||"")}</td>
+  <td>${esc(u.role||"user")}</td>
+  <td>${esc(u.status||"")}</td>
+ </tr>`).join("")}
+ </table></div>`:
+ "কোনো User পাওয়া যায়নি";
+}
 async function referralPanel(){
  const {data,error}=await db.rpc("get_my_referral_summary");
 
