@@ -832,12 +832,25 @@ function renderUsers(rows){
   <th>Phone</th>
   <th>Role</th>
   <th>Status</th>
+  <th>Balance</th>
+  <th>Actions</th>
  </tr>
  ${rows.map(u=>`<tr>
   <td>${esc(u.full_name||"")}</td>
   <td>${esc(u.phone||"")}</td>
   <td>${esc(u.role||"user")}</td>
   <td>${esc(u.status||"")}</td>
+  <td>
+   <button onclick="adjustUserBalance('${u.user_id}','check')">
+    Check
+   </button>
+  </td>
+  <td>
+   <button onclick="adjustUserBalance('${u.user_id}','add')">+ Add</button>
+   <button onclick="adjustUserBalance('${u.user_id}','deduct')">− Deduct</button>
+   <button onclick="adjustUserBalance('${u.user_id}','set')">Set</button>
+   <button onclick="adjustUserBalance('${u.user_id}','delete')">Delete</button>
+  </td>
  </tr>`).join("")}
  </table></div>`:
  "কোনো User পাওয়া যায়নি";
