@@ -1307,20 +1307,90 @@ function filterUsers(){
 async function changeStatus(uid,status){
  if(!isAdmin)return toast("Admin only");
 
- const {error}=await db.rpc("set_user_status",{
-  target_user_id:uid,
-  new_status:status
- });
- if(error){
-  el("passwordError").style.display = "block";
-  return;
-}
+ const member=(cachedUsers||[]).find(u=>u.user_id===uid);
 
-el("passwordError").style.display = "none";
+ // Pending Member Activate
+ if(status==="active" && member?.status==="pending"){
+
+  const {data:leaders,error:leaderError}=await db
+   .from("user_accounts")
+   .select("user_id,full_name,phone")
+   .eq("role","group_leader")
+   .eq("status","active");
+
+  if(leaderError)return alert(leaderError.message);
+  if(!leaders?.length)return alert("Active Team Leader পাওয়া যায়নি");
+
+  const leaderList=leaders.map((u,i)=>
+   `${i+1}. ${u.full_name||u.phone||u.user_id}`
+  ).join("\n");
+
+  const leaderChoice=Number(prompt(
+   "Team Leader নির্বাচন করুন:\n"+leaderList+"\n\nনম্বর লিখুন:"
+  ));
+
+  if(!Number.isInteger(leaderChoice)||leaderChoice<1||leaderChoice>leaders.length)return;
+
+  const leader=leaders[leaderChoice-1];
+
+  const {data:trainers,error:trainerError}=await db
+   .from("user_accounts")
+   .select("user_id,full_name,phone")
+   .eq("role","trainer")
+   .eq("status","active");
+
+  if(trainerError)return alert(trainerError.message);
+
+  const {data:assignments,error:assignmentError}=await db
+   .from("trainer_team_assignments")
+   .select("trainer_id,team_leader_id")
+   .eq("team_leader_id",leader.user_id);
+
+  if(assignmentError)return alert(assignmentError.message);
+
+  const trainerIds=(assignments||[]).map(a=>a.trainer_id);
+  const available=(trainers||[]).filter(t=>trainerIds.includes(t.user_id));
+
+  if(!available.length)return alert("এই Team Leader-এর অধীনে Active Trainer পাওয়া যায়নি");
+
+  const trainerList=available.map((u,i)=>
+   `${i+1}. ${u.full_name||u.phone||u.user_id}`
+  ).join("\n");
+
+  const trainerChoice=Number(prompt(
+   "Trainer নির্বাচন করুন:\n"+trainerList+"\n\nনম্বর লিখুন:"
+  ));
+
+  if(!Number.isInteger(trainerChoice)||trainerChoice<1||trainerChoice>available.length)return;
+
+  const trainer=available[trainerChoice-1];
+
+  if(!confirm("Member-কে Active করবেন?"))return;
+
+  const {error}=await db.rpc("admin_activate_member_with_team_leader",{
+   p_member_id:uid,
+   p_team_leader_id:leader.user_id,
+   p_trainer_id:trainer.user_id
+  });
+
+  if(error)return alert("Activation Error: "+error.message);
+
+ }else{
+
+  if(!confirm("আপনি কি Status পরিবর্তন করতে চান?"))return;
+
+  const {error}=await db.rpc("set_user_status",{
+   target_user_id:uid,
+   new_status:status
+  });
+
+  if(error)return alert("Status Error: "+error.message);
+ }
 
  toast("Status পরিবর্তন হয়েছে");
  await usersPanel();
 }
+
 
 // VIDEO MANAGEMENT
 async function userVideos(){
