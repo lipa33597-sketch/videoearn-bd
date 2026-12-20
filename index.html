@@ -821,6 +821,7 @@ function filterUsers(){
  renderUsers(filtered);
 }
 
+
 function renderUsers(rows){
  const box=el("userRows");
  if(!box)return;
@@ -833,7 +834,8 @@ function renderUsers(rows){
   <th>Role</th>
   <th>Status</th>
   <th>Balance</th>
-  <th>Actions</th>
+  <th>Balance Actions</th>
+  <th>Account Actions</th>
  </tr>
  ${rows.map(u=>`<tr>
   <td>${esc(u.full_name||"")}</td>
@@ -841,9 +843,7 @@ function renderUsers(rows){
   <td>${esc(u.role||"user")}</td>
   <td>${esc(u.status||"")}</td>
   <td>
-   <button onclick="adjustUserBalance('${u.user_id}','check')">
-    Check
-   </button>
+   <button onclick="adjustUserBalance('${u.user_id}','check')">Check</button>
   </td>
   <td>
    <button onclick="adjustUserBalance('${u.user_id}','add')">+ Add</button>
@@ -851,10 +851,17 @@ function renderUsers(rows){
    <button onclick="adjustUserBalance('${u.user_id}','set')">Set</button>
    <button onclick="adjustUserBalance('${u.user_id}','delete')">Delete</button>
   </td>
+  <td>
+   ${u.status==="active"
+    ? `<button onclick="changeStatus('${u.user_id}','inactive')">Inactive</button>`
+    : `<button onclick="changeStatus('${u.user_id}','active')">Active</button>`
+   }
+  </td>
  </tr>`).join("")}
  </table></div>`:
  "কোনো User পাওয়া যায়নি";
 }
+ 
 async function referralPanel(){
  const {data,error}=await db.rpc("get_my_referral_summary");
 
