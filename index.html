@@ -1052,56 +1052,137 @@ async function updateMainAdmin(){
  toast(data?.message||"Main Admin আপডেট হয়েছে");
 }
 
-// USER MANAGEMENT
-async function usersPanel(){
-    if(!isAdmin)return toast("Admin only");
 
-    const {data,error}=await db.from("user_accounts")
-        .select("*")
-        .order("created_at",{ascending:false})
-        .limit(300);
+async function changeStatus(uid, status){
+ if(!isAdmin)return toast("Admin only");
 
-    if(error){
-        alert("User List Error: "+error.message);
-        return;
-    }
+ const member = (cachedUsers || []).find(u => u.user_id === uid);
+ if(!member)return toast("User পাওয়া যায়নি");
 
-    cachedUsers=data||[];
+ // Member Active করার সময় Team Leader ও Trainer নির্বাচন
+ if(status === "active" && member.role === "user"){
 
-    el("panel").innerHTML=`
-        <h2>Manage Accounts</h2>
-        <input id="searchUser"
-            placeholder="নাম বা ফোন দিয়ে খুঁজুন"
-            oninput="filterUsers()">
-        <div id="userRows"></div>
-    `;
+  const {data: leaders, error: leaderError} = await db
+   .from("user_accounts")
+   .select("user_id,full_name,phone")
+   .eq("role","group_leader")
+   .eq("status","active");
 
-    renderUsers(cachedUsers);
+  if(leaderError){
+   return alert("Team Leader List Error: " + leaderError.message);
+  }
+
+  if(!leaders || !leaders.length){
+   return alert("কোনো Active Team Leader পাওয়া যায়নি");
+  }
+
+  const leaderText = leaders.map((u,i) =>
+   `${i+1}. ${u.full_name || u.phone || "Team Leader"}`
+  ).join("\n");
+
+  const leaderChoice = prompt(
+   "Team Leader নির্বাচন করুন:\n\n" + leaderText + "\n\nনম্বর লিখুন:"
+  );
+
+  if(leaderChoice === null)return;
+
+  const leaderIndex = Number(leaderChoice)-1;
+  if(!Number.isInteger(leaderIndex) || !leaders[leaderIndex]){
+   return alert("সঠিক Team Leader নির্বাচন করুন");
+  }
+
+  const selectedLeader = leaders[leaderIndex];
+
+  // নির্বাচিত Team Leader-এর Trainers
+  const {data: assignments, error: assignmentError} = await db
+   .from("trainer_team_assignments")
+   .select("trainer_id")
+   .eq("team_leader_id", selectedLeader.user_id);
+
+  if(assignmentError){
+   return alert("Trainer Assignment Error: " + assignmentError.message);
+  }
+
+  const trainerIds = (assignments || []).map(a => a.trainer_id);
+
+  if(!trainerIds.length){
+   return alert("এই Team Leader-এর অধীনে কোনো Trainer নেই");
+  }
+
+  const {data: trainers, error: trainerError} = await db
+   .from("user_accounts")
+   .select("user_id,full_name,phone")
+   .in("user_id", trainerIds)
+   .eq("role","trainer")
+   .eq("status","active");
+
+  if(trainerError){
+   return alert("Trainer List Error: " + trainerError.message);
+  }
+
+  if(!trainers || !trainers.length){
+   return alert("কোনো Active Trainer পাওয়া যায়নি");
+  }
+
+  const trainerText = trainers.map((u,i) =>
+   `${i+1}. ${u.full_name || u.phone || "Trainer"}`
+  ).join("\n");
+
+  const trainerChoice = prompt(
+   "Trainer নির্বাচন করুন:\n\n" + trainerText + "\n\nনম্বর লিখুন:"
+  );
+
+  if(trainerChoice === null)return;
+
+  const trainerIndex = Number(trainerChoice)-1;
+  if(!Number.isInteger(trainerIndex) || !trainers[trainerIndex]){
+   return alert("সঠিক Trainer নির্বাচন করুন");
+  }
+
+  const selectedTrainer = trainers[trainerIndex];
+
+  if(!confirm(
+   "Member Active করবেন?\n\n" +
+   "Team Leader: " + (selectedLeader.full_name || selectedLeader.phone) +
+   "\nTrainer: " + (selectedTrainer.full_name || selectedTrainer.phone)
+  ))return;
+
+  const {data,error} = await db.rpc(
+   "admin_activate_member_with_team_leader",
+   {
+    p_member_id: uid,
+    p_team_leader_id: selectedLeader.user_id,
+    p_trainer_id: selectedTrainer.user_id
+   }
+  );
+
+  if(error){
+   console.error(error);
+   return alert("Activation Error: " + error.message);
+  }
+
+  el("passwordError").style.display = "none";
+  toast("Member Active এবং Assignment সম্পন্ন হয়েছে");
+  await usersPanel();
+  return;
+ }
+
+ // অন্যান্য Status পরিবর্তনের পুরোনো ব্যবস্থা
+ const {error} = await db.rpc("set_user_status",{
+  target_user_id:uid,
+  new_status:status
+ });
+
+ if(error){
+  el("passwordError").style.display = "block";
+  return alert("Status Error: " + error.message);
+ }
+
+ el("passwordError").style.display = "none";
+ toast("Status পরিবর্তন হয়েছে");
+ await usersPanel();
 }
-function renderUsers(rows){
- const box=el("userRows");
- if(!box)return;
 
- box.innerHTML=rows.length?
- `<div class="tablewrap"><table>
- <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Balance Action</th><th>Account</th></tr>
- ${rows.map(u=>`<tr>
- <td>${esc(u.full_name||"")}</td>
- <td>${esc(u.phone||"")}</td>
- <td>${esc(u.role||"user")}</td>
- <td>${esc(u.status||"")}</td>
- <td>
- <button onclick="adjustUserBalance('${u.user_id}','add')">+ টাকা</button>
- <button onclick="adjustUserBalance('${u.user_id}','deduct')">− টাকা</button>
- </td>
- <td>
- <button onclick="changeStatus('${u.user_id}','${u.status==="active"?"inactive":"active"}')">
- ${u.status==="active"?"Deactivate":"Activate"}
- </button>
- </td>
- </tr>`).join("")}
- </table></div>`:"কোনো User পাওয়া যায়নি";
-}
 
 // ADMIN BALANCE CONTROL
 async function adjustUserBalance(userId,action){
