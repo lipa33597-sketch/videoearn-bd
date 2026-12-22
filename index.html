@@ -887,29 +887,75 @@ async function buildTabs(){
 
 }
 
+
 async function showTab(tab){
- currentTab=tab;
+
+ currentTab = tab;
+
+ if(tab === "logout"){
+  return await logout();
+ }
+
  await buildTabs();
- const p=el("panel");
- p.innerHTML="Loading...";
+
+ const p = el("panel");
+ p.innerHTML = "Loading...";
 
  try{
-if(tab==="logout")return await logout();
-  if(tab==="home")return await homePanel();
-  if(tab==="create")return createPanel();
-  if(tab==="users")return await usersPanel();
-  if(tab==="videos")return isAdmin?await adminVideos():await userVideos();
-  if(tab==="quiz")return await adminQuiz();
-  if(tab==="wallet")return await walletPanel();
-  if(tab==="history")return await historyPanel();
-  if(tab==="referral")return referralPanel();
-  if(tab==="withdraw")return withdrawPanel();
-  if(tab==="withdrawals")return await withdrawalsPanel();
-  if(tab==="team")return teamPanel();
-  if(tab==="profile")return profilePanel();
-  if(tab==="settings")return settingsPanel();
+
+  if(tab === "home") return await homePanel();
+  if(tab === "create") return createPanel();
+  if(tab === "users") return await usersPanel();
+  if(tab === "videos") return isAdmin ? await adminVideos() : await userVideos();
+  if(tab === "quiz") return await adminQuiz();
+  if(tab === "wallet") return await walletPanel();
+  if(tab === "history") return await historyPanel();
+  if(tab === "referral") return referralPanel();
+  if(tab === "withdraw") return withdrawPanel();
+  if(tab === "withdrawals") return await withdrawalsPanel();
+  if(tab === "team") return await teamPanel();
+  if(tab === "profile") return profilePanel();
+  if(tab === "settings") return settingsPanel();
+
+  if(tab === "trainers"){
+   p.innerHTML = "<div class='card'>My Trainers পেজ পরবর্তী ধাপে সংযুক্ত হবে।</div>";
+   return;
+  }
+
+  if(tab === "transfer"){
+   p.innerHTML = "<div class='card'>Member Transfer পরবর্তী ধাপে সংযুক্ত হবে।</div>";
+   return;
+  }
+
+  if(tab === "performance"){
+   p.innerHTML = "<div class='card'>Performance পেজ পরবর্তী ধাপে সংযুক্ত হবে।</div>";
+   return;
+  }
+
+  if(tab === "notifications"){
+   p.innerHTML = "<div class='card'>Notifications পরবর্তী ধাপে সংযুক্ত হবে।</div>";
+   return;
+  }
+
+  if(tab === "support"){
+   p.innerHTML = "<div class='card'>Support পেজ পরবর্তী ধাপে সংযুক্ত হবে।</div>";
+   return;
+  }
+
+  if(tab === "training"){
+   p.innerHTML = "<div class='card'>Training Center পরবর্তী ধাপে সংযুক্ত হবে।</div>";
+   return;
+  }
+
  }catch(e){
-  p.innerHTML=`<div class="notice">Error: ${esc(e.message||e)}<br>Database table, column অথবা RPC যাচাই করুন।</div>`;
+
+  p.innerHTML = `
+   <div class="notice">
+    Error: ${esc(e.message || e)}
+    <br>Database table, column অথবা RPC যাচাই করুন।
+   </div>
+  `;
+
  }
 }
  
