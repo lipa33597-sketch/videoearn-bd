@@ -1426,18 +1426,22 @@ async function changeStatus(uid,status){
 
   const trainer=available[trainerChoice-1];
 
-  if(!confirm("Member-কে Active করবেন?"))return;
+if(!confirm("Member-কে Active করবেন?"))return;
 
-  const {error}=await db.rpc("admin_activate_member_with_team_leader",{
-   p_member_id:uid,
-   console.log("Logged in Admin ID:", session?.user?.id);
-   p_team_leader_id:leader.user_id,
-   p_trainer_id:trainer.user_id
-  });
+console.log(
+  "Logged in Admin ID:",
+  session && session.user ? session.user.id : "No Session"
+);
 
-  if(error)return alert("Activation Error: "+error.message);
+const {error}=await db.rpc("admin_activate_member_with_team_leader",{
+  p_member_id:uid,
+  p_team_leader_id:leader.user_id,
+  p_trainer_id:trainer.user_id
+});
 
- }else{
+if(error)return alert("Activation Error: "+error.message);
+
+}else{
 
   if(!confirm("আপনি কি Status পরিবর্তন করতে চান?"))return;
 
