@@ -1430,7 +1430,7 @@ if(!confirm("Member-কে Active করবেন?"))return;
 
 console.log(
   "Logged in Admin ID:",
-  session && session.user ? session.user.id : "No Session"
+  currentUser ? currentUser.id : "No User"
 );
 
 const {error}=await db.rpc("admin_activate_member_with_team_leader",{
