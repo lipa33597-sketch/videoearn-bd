@@ -1073,7 +1073,45 @@ function createPanel(){
   </button>
  `;
 }
- 
+
+async function loadCreateLeaders(){
+ const role=el("newRole")?.value;
+ const box=el("leaderSelectBox");
+ const select=el("newTeamLeader");
+
+ if(!box||!select)return;
+
+ if(role!=="trainer"){
+  box.style.display="none";
+  return;
+ }
+
+ box.style.display="block";
+ select.innerHTML='<option value="">Loading...</option>';
+
+ const {data,error}=await db
+  .from("user_accounts")
+  .select("user_id,full_name,phone")
+  .eq("role","group_leader")
+  .eq("status","active");
+
+ if(error){
+  select.innerHTML='<option value="">তথ্য পাওয়া যায়নি</option>';
+  return alert("Team Leader Error: "+error.message);
+ }
+
+ if(!data?.length){
+  select.innerHTML='<option value="">Active Team Leader নেই</option>';
+  return;
+ }
+
+ select.innerHTML=
+  '<option value="">Team Leader নির্বাচন করুন</option>'+
+  data.map(u=>
+   `<option value="${u.user_id}">${esc(u.full_name||u.phone||"Team Leader")}</option>`
+  ).join("");
+}
+
 
 async function createAccount(){
  if(!isAdmin)return toast("Admin permission required");
@@ -1082,6 +1120,13 @@ async function createAccount(){
  const phone=el("newPhone").value.trim();
  const password=el("newPassword").value;
  const role=el("newRole").value;
+ const teamLeaderId=role==="trainer"
+ ? el("newTeamLeader")?.value
+ : null;
+
+if(role==="trainer"&&!teamLeaderId){
+ return toast("Team Leader নির্বাচন করুন");
+}
 
  if(!name||!phone||password.length<6){
   return toast("সব তথ্য সঠিকভাবে দিন");
@@ -1099,7 +1144,8 @@ async function createAccount(){
    phone:phone,
    password:password,
    role:role,
-   status:"active"
+status:"active",
+team_leader_id:teamLeaderId
   },
   headers:{
    Authorization:"Bearer "+session.access_token
