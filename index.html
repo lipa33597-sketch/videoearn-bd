@@ -2669,11 +2669,43 @@ async function processWithdrawal(requestId, decision) {
     await withdrawalsPanel();
 }
 // TEAM / TRAINER
-function teamPanel(){
+async function teamPanel(){
  el("panel").innerHTML=`
  <h2>Team Information</h2>
  <p>আপনার Role: ${esc(account?.role||"")}</p>
- <p class="muted">Team সদস্যদের তালিকা দেখানোর জন্য Team membership relationship table প্রয়োজন।</p>`;
+ <p>সদস্যদের তথ্য লোড হচ্ছে...</p>`;
+
+ if(!currentUser){
+  el("panel").innerHTML+="<p>Login required</p>";
+  return;
+ }
+
+ const {data,error}=await db
+  .rpc("get_my_trainer_members");
+
+ if(error){
+  el("panel").innerHTML+=`
+   <p class="muted">সদস্যদের তথ্য পাওয়া যায়নি: ${esc(error.message)}</p>`;
+  return;
+ }
+
+ const members=data||[];
+
+ el("panel").innerHTML=`
+  <h2>Team Information</h2>
+  <p>আপনার Role: ${esc(account?.role||"")}</p>
+  <h3>আমার Team Members (${members.length})</h3>
+  ${
+   members.length
+   ? members.map(m=>`
+    <div class="card">
+     <b>${esc(m.full_name||"নাম নেই")}</b>
+     <p>Phone: ${esc(m.phone||"নেই")}</p>
+     <p>Status: ${esc(m.status||"")}</p>
+    </div>
+   `).join("")
+   : "<p>এখনো কোনো Member নেই।</p>"
+  }`;
 }
 
 // PROFILE
