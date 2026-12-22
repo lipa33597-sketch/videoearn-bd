@@ -1040,7 +1040,8 @@ async function homePanel(){
  `;
 }
  
- function createPanel(){
+ 
+function createPanel(){
  el("panel").innerHTML=`
   <h2>➕ Create New ID</h2>
 
@@ -1054,17 +1055,24 @@ async function homePanel(){
   <input id="newPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
 
   <label>Account Role</label>
-  <select id="newRole">
+  <select id="newRole" onchange="loadCreateLeaders()">
    <option value="user">User</option>
    <option value="trainer">Trainer</option>
    <option value="team_leader">Team Leader</option>
   </select>
 
+  <div id="leaderSelectBox" style="display:none;margin-top:12px">
+   <label>Team Leader নির্বাচন করুন</label>
+   <select id="newTeamLeader">
+    <option value="">Loading...</option>
+   </select>
+  </div>
+
   <button onclick="createAccount()" style="width:100%;margin-top:15px">
    Create Account
   </button>
  `;
- }
+}
  
 
 async function createAccount(){
