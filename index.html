@@ -899,7 +899,11 @@ async function showTab(tab){
  await buildTabs();
 
  const p = el("panel");
- p.innerHTML = "Loading...";
+p.innerHTML = "Loading...";
+
+if(tab === "trainers"){
+ return await trainersPanel();
+}
 
  try{
 
