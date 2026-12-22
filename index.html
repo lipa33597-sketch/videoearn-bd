@@ -2668,111 +2668,234 @@ async function processWithdrawal(requestId, decision) {
     alert("Withdraw Request সফলভাবে " + action + " হয়েছে।");
     await withdrawalsPanel();
 }
-// TEAM / TRAINER
+
+// TEAM / TRAINER - PROFESSIONAL DASHBOARD
 async function teamPanel(){
 
- const role=account?.role;
-
- el("panel").innerHTML=`
-  <h2>Team Information</h2>
-  <p>আপনার Role: ${esc(role||"")}</p>
-  <p>তথ্য লোড হচ্ছে...</p>`;
+ const role = account?.role;
 
  if(!currentUser){
-  el("panel").innerHTML+="<p>Login required</p>";
+  el("panel").innerHTML = "<p>Login required</p>";
   return;
  }
 
- // TRAINER DASHBOARD
- if(role==="trainer"){
+ const isTrainer = role === "trainer";
+ const isLeader = role === "group_leader";
 
-  const {data,error}=await db.rpc("get_my_trainer_members");
-
-  if(error){
-   el("panel").innerHTML+=`
-    <p>${esc(error.message)}</p>`;
-   return;
-  }
-
-  const members=data||[];
-
-  el("panel").innerHTML=`
-   <h2>Team Information</h2>
-   <p>আপনার Role: Trainer</p>
-   <h3>আমার Team Members (${members.length})</h3>
-   ${
-    members.length
-    ? members.map(m=>`
-     <div class="card">
-      <b>${esc(m.full_name||"নাম নেই")}</b>
-      <p>Phone: ${esc(m.phone||"নেই")}</p>
-      <p>Status: ${esc(m.status||"")}</p>
-     </div>
-    `).join("")
-    : "<p>এখনো কোনো Member নেই।</p>"
-   }`;
+ if(!isTrainer && !isLeader){
+  el("panel").innerHTML = "<p>এই Role-এর জন্য Team Dashboard নেই।</p>";
   return;
  }
 
- // TEAM LEADER DASHBOARD
- if(role==="group_leader"){
+ el("panel").innerHTML = `
+  <div style="padding:5px">
+   <h2>${isTrainer ? "Trainer Dashboard" : "Group Leader Dashboard"}</h2>
+   <p style="color:var(--muted,#888)">
+    ${isTrainer
+      ? "আপনার Member পরিচালনা ও Training Dashboard"
+      : "আপনার সম্পূর্ণ Team পরিচালনা Dashboard"}
+   </p>
+   <div class="card" style="text-align:center;padding:25px">
+    তথ্য লোড হচ্ছে...
+   </div>
+  </div>`;
 
-  const [trainerResult,memberResult]=await Promise.all([
-   db.rpc("get_my_team_trainers"),
-   db.rpc("get_my_team_members")
-  ]);
+ try{
 
-  if(trainerResult.error||memberResult.error){
-   const err=trainerResult.error||memberResult.error;
-   el("panel").innerHTML+=`
-    <p>তথ্য পাওয়া যায়নি: ${esc(err.message)}</p>`;
-   return;
+  let trainers = [];
+  let members = [];
+
+  if(isTrainer){
+
+   const result = await db.rpc("get_my_trainer_members");
+
+   if(result.error) throw result.error;
+
+   members = result.data || [];
+
   }
 
-  const trainers=trainerResult.data||[];
-  const members=memberResult.data||[];
+  if(isLeader){
 
-  el("panel").innerHTML=`
-   <h2>Team Leader Dashboard</h2>
-   <p>আপনার Role: Team Leader</p>
+   const results = await Promise.all([
+    db.rpc("get_my_team_trainers"),
+    db.rpc("get_my_team_members")
+   ]);
 
-   <h3>আমার Trainers (${trainers.length})</h3>
+   if(results[0].error) throw results[0].error;
+   if(results[1].error) throw results[1].error;
 
-   ${
-    trainers.length
-    ? trainers.map(t=>`
-     <div class="card">
-      <b>${esc(t.full_name||"নাম নেই")}</b>
-      <p>Phone: ${esc(t.phone||"নেই")}</p>
-      <p>Status: ${esc(t.status||"")}</p>
+   trainers = results[0].data || [];
+   members = results[1].data || [];
+
+  }
+
+  const activeMembers = members.filter(
+   m => String(m.status).toLowerCase() === "active"
+  ).length;
+
+  const pendingMembers = members.filter(
+   m => String(m.status).toLowerCase() === "pending"
+  ).length;
+
+  const statCard = (title,value,icon) => `
+   <div class="card" style="
+    padding:16px;
+    border-radius:14px;
+    min-width:0;
+    ">
+    <div style="font-size:22px">${icon}</div>
+    <div style="font-size:25px;font-weight:800;margin:8px 0">
+     ${value}
+    </div>
+    <div style="font-size:13px;color:var(--muted,#888)">
+     ${title}
+    </div>
+   </div>`;
+
+  const memberCards = members.length
+   ? members.map((m,i)=>`
+     <div class="card" style="
+      padding:15px;
+      margin:10px 0;
+      border-radius:13px;
+      ">
+      <div style="display:flex;justify-content:space-between;gap:10px">
+       <div>
+        <b>${esc(m.full_name || "নাম নেই")}</b>
+        <p style="margin:7px 0">
+         Phone: ${esc(m.phone || "নেই")}
+        </p>
+        <p style="margin:5px 0">
+         Status: ${esc(m.status || "Unknown")}
+        </p>
+        ${isLeader && m.trainer_id ? `
+         <p style="margin:5px 0;font-size:12px">
+          Trainer ID: ${esc(m.trainer_id)}
+         </p>` : ""}
+       </div>
+       <span style="
+        font-size:11px;
+        color:${String(m.status).toLowerCase()==="active"?"#16a34a":"#d97706"};
+        font-weight:700;
+       ">
+        ${esc(m.status || "Unknown")}
+       </span>
+      </div>
      </div>
     `).join("")
-    : "<p>এখনো কোনো Trainer নেই।</p>"
-   }
+   : `<div class="card" style="padding:20px;text-align:center">
+       এখনো কোনো Member নেই।
+      </div>`;
 
-   <hr>
-
-   <h3>আমার Team Members (${members.length})</h3>
-
-   ${
-    members.length
-    ? members.map(m=>`
-     <div class="card">
-      <b>${esc(m.full_name||"নাম নেই")}</b>
-      <p>Phone: ${esc(m.phone||"নেই")}</p>
-      <p>Status: ${esc(m.status||"")}</p>
+  const trainerCards = trainers.length
+   ? trainers.map(t=>`
+     <div class="card" style="
+      padding:15px;
+      margin:10px 0;
+      border-radius:13px;
+      ">
+      <b>${esc(t.full_name || "নাম নেই")}</b>
+      <p>Phone: ${esc(t.phone || "নেই")}</p>
+      <p>Status: ${esc(t.status || "Unknown")}</p>
      </div>
     `).join("")
-    : "<p>এখনো কোনো Member নেই।</p>"
-   }
+   : `<div class="card" style="padding:18px">
+       এখনো কোনো Trainer নেই।
+      </div>`;
+
+  el("panel").innerHTML = `
+   <div style="padding:5px">
+
+    <div class="card" style="
+     padding:22px;
+     border-radius:18px;
+     background:linear-gradient(135deg,#172554,#4338ca);
+     color:white;
+     margin-bottom:15px;
+    ">
+     <div style="font-size:12px;opacity:.8">
+      VIDEO EARN BD
+     </div>
+     <h2 style="color:white;margin:8px 0">
+      ${isTrainer ? "Trainer Dashboard" : "Group Leader Dashboard"}
+     </h2>
+     <p style="margin:0;opacity:.85">
+      Welcome to your Team Management
+     </p>
+     <div style="margin-top:15px;font-weight:700">
+      ${isTrainer ? "TRAINER ACCOUNT" : "GROUP LEADER ACCOUNT"}
+     </div>
+    </div>
+
+    <h3>Dashboard Overview</h3>
+
+    <div style="
+     display:grid;
+     grid-template-columns:repeat(2,minmax(0,1fr));
+     gap:10px;
+    ">
+     ${isLeader
+       ? statCard("My Trainers",trainers.length,"🎓")
+       : ""}
+     ${statCard("Total Members",members.length,"👥")}
+     ${statCard("Active Members",activeMembers,"✅")}
+     ${statCard("Pending Members",pendingMembers,"⏳")}
+    </div>
+
+    <div class="card" style="
+     padding:16px;
+     margin-top:15px;
+     border-radius:14px;
+    ">
+     <h3 style="margin-top:0">My Wallet</h3>
+     <p>Wallet Balance ও Income History পরবর্তী ধাপে সংযুক্ত হবে।</p>
+     <p style="font-size:12px;color:var(--muted,#888)">
+      এখানে এখনো কোনো কাল্পনিক Balance দেখানো হচ্ছে না।
+     </p>
+    </div>
+
+    ${isLeader ? `
+     <h3 style="margin-top:24px">
+      🎓 My Trainers (${trainers.length})
+     </h3>
+     ${trainerCards}
+    ` : ""}
+
+    <h3 style="margin-top:24px">
+     👥 ${isTrainer ? "My Members" : "All Team Members"}
+     (${members.length})
+    </h3>
+
+    ${memberCards}
+
+    <div class="card" style="
+     padding:16px;
+     margin-top:20px;
+     border-radius:14px;
+    ">
+     <h3 style="margin-top:0">Team Performance</h3>
+     <p>Total Members: <b>${members.length}</b></p>
+     <p>Active Members: <b>${activeMembers}</b></p>
+     <p>Pending Members: <b>${pendingMembers}</b></p>
+    </div>
+
+   </div>
   `;
-  return;
+
+ }catch(error){
+
+  el("panel").innerHTML = `
+   <div class="card" style="padding:20px">
+    <h3>Dashboard Loading Error</h3>
+    <p>${esc(error.message || "তথ্য লোড করা যায়নি।")}</p>
+   </div>
+  `;
+
  }
 
- el("panel").innerHTML+=`
-  <p>এই Role-এর জন্য Team Dashboard নেই।</p>`;
 }
-
+ 
 // PROFILE
 function profilePanel(){
  el("panel").innerHTML=`
