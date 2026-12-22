@@ -1430,6 +1430,7 @@ async function changeStatus(uid,status){
 
   const {error}=await db.rpc("admin_activate_member_with_team_leader",{
    p_member_id:uid,
+   console.log("Logged in Admin ID:", session?.user?.id);
    p_team_leader_id:leader.user_id,
    p_trainer_id:trainer.user_id
   });
