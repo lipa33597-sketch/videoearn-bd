@@ -3074,6 +3074,67 @@ async function teamPanel(){
 
 }
  
+async function trainersPanel(){
+
+ const p = el("panel");
+ p.innerHTML = "Loading Trainers...";
+
+ const {data, error} = await db.rpc("get_my_team_trainers");
+
+ if(error){
+  p.innerHTML = `<div class="notice">Error: ${esc(error.message)}</div>`;
+  return;
+ }
+
+ const trainers = data || [];
+
+ if(!trainers.length){
+  p.innerHTML = `
+   <div class="card">
+    <h3>My Trainers</h3>
+    এখনো কোনো Trainer যুক্ত করা হয়নি।
+   </div>
+  `;
+  return;
+ }
+
+ const whatsappNumber = phone => {
+  let n = String(phone || "").replace(/\D/g,"");
+
+  if(n.startsWith("0")) n = "88" + n;
+  else if(n.startsWith("1")) n = "880" + n;
+
+  return n;
+ };
+
+ p.innerHTML = `
+  <div class="card">
+   <h3>My Trainers</h3>
+   <p>Total Trainers: ${trainers.length}</p>
+
+   ${trainers.map(t => {
+    const phone = whatsappNumber(t.phone);
+
+    return `
+     <div class="card" style="margin-top:12px">
+      <b>${esc(t.full_name || "Trainer")}</b>
+      <p>Phone: ${esc(t.phone || "Not available")}</p>
+      <p>Status: ${esc(t.status || "Unknown")}</p>
+
+      ${phone ? `
+       <a href="https://wa.me/${phone}"
+        target="_blank"
+        rel="noopener noreferrer">
+        WhatsApp Message
+       </a>
+      ` : ""}
+     </div>
+    `;
+   }).join("")}
+  </div>
+ `;
+}
+
 // PROFILE
 function profilePanel(){
  el("panel").innerHTML=`
