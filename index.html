@@ -500,9 +500,34 @@ function toast(msg){
  },6000);
 }
 
+
 function toggleMenu(){
- const menu=el("menuBox");
- menu.style.display=menu.style.display==="block"?"none":"block";
+
+ const menu = el("menuBox");
+ const drawer = el("menuDrawer");
+
+ // Login অবস্থায় আগের Login Menu
+ if(el("app").classList.contains("hidden")){
+  menu.style.display =
+   menu.style.display === "block" ? "none" : "block";
+  return;
+ }
+
+ // Dashboard অবস্থায় Role অনুযায়ী Drawer
+ if(!drawer) return;
+
+ const isOpen = drawer.style.display === "block";
+
+ if(isOpen){
+  drawer.style.display = "none";
+  drawer.classList.remove("menu-opening");
+ }else{
+  menu.style.display = "none";
+  drawer.style.display = "block";
+  drawer.classList.remove("menu-opening");
+  void drawer.offsetWidth;
+  drawer.classList.add("menu-opening");
+ }
 }
 
 function menuLogin(role){
