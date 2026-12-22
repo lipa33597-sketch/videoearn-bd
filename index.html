@@ -286,6 +286,63 @@ body{
   padding:0 !important;
   box-sizing:border-box;
  }
+ 
+/* VIDEO EARN BD - TOP DROP DRAWER */
+
+#menuDrawer {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #ffffff;
+  padding: 18px 14px;
+  margin: 0 !important;
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 8px 25px #00000025;
+}
+
+#menuDrawer .tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin: 0;
+  overflow: visible;
+}
+
+#menuDrawer .tabs button {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  margin: 0;
+  border-radius: 11px;
+  background: #f3e8ff;
+  color: #581c87;
+  font-size: 15px;
+}
+
+#menuDrawer .tabs button.active {
+  background: #7c3aed;
+  color: white;
+}
+
+@keyframes vedMenuDrop {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+#menuDrawer.menu-opening {
+  animation: vedMenuDrop .3s ease-out;
+}
+
 </style>
 </head>
 <body>
