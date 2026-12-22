@@ -639,7 +639,7 @@ async function checkAdmin(uid){
  if(error){console.error("Admin check error:",error);return false;}
  return data===true;
 }
-
+ 
 async function openDashboard(user){
  currentUser=user;
  isAdmin=await checkAdmin(user.id);
@@ -647,13 +647,18 @@ async function openDashboard(user){
  const {data,error}=await db.from("user_accounts")
   .select("*").eq("user_id",user.id).maybeSingle();
 
- if(error){toast("Account Error: "+error.message);return;}
+ if(error){
+  toast("Account Error: "+error.message);
+  return;
+ }
+
  account=data;
 
  if(!isAdmin&&!account){
   toast("Account record পাওয়া যায়নি। Admin-এর সাথে যোগাযোগ করুন।");
   return;
  }
+
  if(!isAdmin&&String(account.status).toLowerCase()!=="active"){
   await db.auth.signOut();
   currentUser=null;
@@ -663,16 +668,26 @@ async function openDashboard(user){
 
  el("auth").classList.add("hidden");
  el("app").classList.remove("hidden");
- el("bottomNav").style.display = "grid";
- 
+ el("bottomNav").style.display="grid";
+
  el("menuBtn").classList.remove("hidden");
-el("headerBalanceBtn").classList.remove("hidden");
+ el("headerBalanceBtn").classList.remove("hidden");
  el("menuBox").style.display="none";
+
  el("welcome").textContent="স্বাগতম, "+(account?.full_name||"Admin");
  el("roleText").textContent=isAdmin?"Administrator":(account?.role||"user");
 
  await buildTabs();
- await showTab("home");
+
+ // Trainer ও Group Leader সরাসরি Team Dashboard দেখবে
+ if(!isAdmin && (
+   account?.role==="trainer" ||
+   account?.role==="group_leader"
+  )){
+   await showTab("team");
+ }else{
+   await showTab("home");
+ }
 }
 
 function toggleMenu(){
@@ -686,6 +701,7 @@ function toggleMenu(){
   menu.style.display = menu.style.display === "block" ? "none" : "block";
  }
 }
+
 async function toggleBalance(){
  const popup = el("balancePopup");
  const amountBox = el("balanceAmount");
