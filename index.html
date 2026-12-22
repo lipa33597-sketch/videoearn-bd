@@ -2670,42 +2670,107 @@ async function processWithdrawal(requestId, decision) {
 }
 // TEAM / TRAINER
 async function teamPanel(){
+
+ const role=account?.role;
+
  el("panel").innerHTML=`
- <h2>Team Information</h2>
- <p>আপনার Role: ${esc(account?.role||"")}</p>
- <p>সদস্যদের তথ্য লোড হচ্ছে...</p>`;
+  <h2>Team Information</h2>
+  <p>আপনার Role: ${esc(role||"")}</p>
+  <p>তথ্য লোড হচ্ছে...</p>`;
 
  if(!currentUser){
   el("panel").innerHTML+="<p>Login required</p>";
   return;
  }
 
- const {data,error}=await db
-  .rpc("get_my_trainer_members");
+ // TRAINER DASHBOARD
+ if(role==="trainer"){
 
- if(error){
-  el("panel").innerHTML+=`
-   <p class="muted">সদস্যদের তথ্য পাওয়া যায়নি: ${esc(error.message)}</p>`;
+  const {data,error}=await db.rpc("get_my_trainer_members");
+
+  if(error){
+   el("panel").innerHTML+=`
+    <p>${esc(error.message)}</p>`;
+   return;
+  }
+
+  const members=data||[];
+
+  el("panel").innerHTML=`
+   <h2>Team Information</h2>
+   <p>আপনার Role: Trainer</p>
+   <h3>আমার Team Members (${members.length})</h3>
+   ${
+    members.length
+    ? members.map(m=>`
+     <div class="card">
+      <b>${esc(m.full_name||"নাম নেই")}</b>
+      <p>Phone: ${esc(m.phone||"নেই")}</p>
+      <p>Status: ${esc(m.status||"")}</p>
+     </div>
+    `).join("")
+    : "<p>এখনো কোনো Member নেই।</p>"
+   }`;
   return;
  }
 
- const members=data||[];
+ // TEAM LEADER DASHBOARD
+ if(role==="group_leader"){
 
- el("panel").innerHTML=`
-  <h2>Team Information</h2>
-  <p>আপনার Role: ${esc(account?.role||"")}</p>
-  <h3>আমার Team Members (${members.length})</h3>
-  ${
-   members.length
-   ? members.map(m=>`
-    <div class="card">
-     <b>${esc(m.full_name||"নাম নেই")}</b>
-     <p>Phone: ${esc(m.phone||"নেই")}</p>
-     <p>Status: ${esc(m.status||"")}</p>
-    </div>
-   `).join("")
-   : "<p>এখনো কোনো Member নেই।</p>"
-  }`;
+  const [trainerResult,memberResult]=await Promise.all([
+   db.rpc("get_my_team_trainers"),
+   db.rpc("get_my_team_members")
+  ]);
+
+  if(trainerResult.error||memberResult.error){
+   const err=trainerResult.error||memberResult.error;
+   el("panel").innerHTML+=`
+    <p>তথ্য পাওয়া যায়নি: ${esc(err.message)}</p>`;
+   return;
+  }
+
+  const trainers=trainerResult.data||[];
+  const members=memberResult.data||[];
+
+  el("panel").innerHTML=`
+   <h2>Team Leader Dashboard</h2>
+   <p>আপনার Role: Team Leader</p>
+
+   <h3>আমার Trainers (${trainers.length})</h3>
+
+   ${
+    trainers.length
+    ? trainers.map(t=>`
+     <div class="card">
+      <b>${esc(t.full_name||"নাম নেই")}</b>
+      <p>Phone: ${esc(t.phone||"নেই")}</p>
+      <p>Status: ${esc(t.status||"")}</p>
+     </div>
+    `).join("")
+    : "<p>এখনো কোনো Trainer নেই।</p>"
+   }
+
+   <hr>
+
+   <h3>আমার Team Members (${members.length})</h3>
+
+   ${
+    members.length
+    ? members.map(m=>`
+     <div class="card">
+      <b>${esc(m.full_name||"নাম নেই")}</b>
+      <p>Phone: ${esc(m.phone||"নেই")}</p>
+      <p>Status: ${esc(m.status||"")}</p>
+     </div>
+    `).join("")
+    : "<p>এখনো কোনো Member নেই।</p>"
+   }
+  `;
+  return;
+ }
+
+ el("panel").innerHTML+=`
+  <p>এই Role-এর জন্য Team Dashboard নেই।</p>`;
 }
 
 // PROFILE
