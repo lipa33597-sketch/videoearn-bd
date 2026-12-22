@@ -813,26 +813,57 @@ async function toggleBalance(){
 }
 
 async function buildTabs(){
- const role = isAdmin ? "admin" : normalizeRole(account?.role || "user");
+
+ const role = isAdmin
+  ? "admin"
+  : normalizeRole(account?.role || "user");
+
  let items = [];
 
  if(isAdmin){
+
   items = [
    ["home","Overview"],
    ["create","Create ID"],
    ["users","Manage IDs"],
-      ["videos","Videos"],
+   ["videos","Videos"],
    ["quiz","Quiz Management"],
-      ["withdrawals","Withdrawals"],
+   ["withdrawals","Withdrawals"],
    ["settings","Settings"]
   ];
- }else if(role === "team_leader" || role === "trainer"){
+
+ }else if(role === "team_leader"){
+
   items = [
-   ["home","Overview"],
-   ["team","My Team"],
-   ["profile","Profile"]
+   ["wallet","My Wallet"],
+   ["withdraw","Withdraw"],
+   ["profile","My Profile"],
+   ["team","All Members"],
+   ["trainers","My Trainers"],
+   ["referral","All Referral"],
+   ["transfer","Member Transfer"],
+   ["performance","Team Performance"],
+   ["history","Income History"],
+   ["notifications","Notifications"],
+   ["support","Support"]
   ];
+
+ }else if(role === "trainer"){
+
+  items = [
+   ["wallet","My Wallet"],
+   ["withdraw","Withdraw"],
+   ["profile","My Profile"],
+   ["team","My Members"],
+   ["training","Training Center"],
+   ["history","Income History"],
+   ["performance","Performance"],
+   ["notifications","Notifications"],
+   ["support","Support"]
+  ];
+
  }else{
+
   items = [
    ["home","Home"],
    ["videos","Videos"],
@@ -842,15 +873,18 @@ async function buildTabs(){
    ["withdraw","Withdraw"],
    ["profile","Profile"]
   ];
+
  }
 
  items.push(["logout","লগ আউট"]);
+
  el("tabs").innerHTML = items.map(([id,name]) =>
   `<button class="${currentTab===id?"active":""}"
    onclick="showTab('${id}');el('menuDrawer').style.display='none'">
    ${name}
   </button>`
  ).join("");
+
 }
 
 async function showTab(tab){
