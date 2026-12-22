@@ -1428,10 +1428,7 @@ async function changeStatus(uid,status){
 
 if(!confirm("Member-কে Active করবেন?"))return;
 
-console.log(
-  "Logged in Admin ID:",
-  currentUser ? currentUser.id : "No User"
-);
+alert("Admin ID: " + (currentUser ? currentUser.id : "No User"));
 
 const {error}=await db.rpc("admin_activate_member_with_team_leader",{
   p_member_id:uid,
