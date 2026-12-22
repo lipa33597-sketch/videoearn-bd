@@ -2935,27 +2935,62 @@ async function teamPanel(){
     </div>
    </div>`;
 
-  const memberCards = members.length
-   ? members.map((m,i)=>`
+  
+const memberCards = members.length
+   ? members.map((m,i)=>{
+
+     let waPhone = String(m.phone || "").replace(/\D/g,"");
+
+     if(waPhone.startsWith("0")){
+      waPhone = "88" + waPhone;
+     }else if(waPhone.startsWith("1")){
+      waPhone = "880" + waPhone;
+     }
+
+     return `
      <div class="card" style="
       padding:15px;
       margin:10px 0;
       border-radius:13px;
       ">
+
       <div style="display:flex;justify-content:space-between;gap:10px">
        <div>
         <b>${esc(m.full_name || "নাম নেই")}</b>
+
         <p style="margin:7px 0">
          Phone: ${esc(m.phone || "নেই")}
         </p>
+
         <p style="margin:5px 0">
          Status: ${esc(m.status || "Unknown")}
         </p>
+
         ${isLeader && m.trainer_id ? `
          <p style="margin:5px 0;font-size:12px">
           Trainer ID: ${esc(m.trainer_id)}
          </p>` : ""}
+
+        ${waPhone ? `
+         <a href="https://wa.me/${waPhone}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="
+           display:inline-block;
+           margin-top:10px;
+           padding:9px 15px;
+           background:#16a34a;
+           color:white;
+           border-radius:8px;
+           text-decoration:none;
+           font-weight:600;
+          ">
+          WhatsApp Message
+         </a>
+        ` : ""}
+
        </div>
+
        <span style="
         font-size:11px;
         color:${String(m.status).toLowerCase()==="active"?"#16a34a":"#d97706"};
@@ -2965,7 +3000,8 @@ async function teamPanel(){
        </span>
       </div>
      </div>
-    `).join("")
+     `;
+    }).join("")
    : `<div class="card" style="padding:20px;text-align:center">
        এখনো কোনো Member নেই।
       </div>`;
