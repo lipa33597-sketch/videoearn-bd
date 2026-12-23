@@ -1268,8 +1268,132 @@ async function homePanel(){
   </p>
  </div>
 `);
-
 }
+
+ async function loadDhakaPrayerTimes(){
+
+ const box = el("dhakaPrayerTimes");
+ if(!box) return;
+
+ box.innerHTML = "নামাজের সময় লোড হচ্ছে...";
+
+ try {
+  const date = new Intl.DateTimeFormat("en-GB", {
+   timeZone:"Asia/Dhaka",
+   day:"2-digit",
+   month:"2-digit",
+   year:"numeric"
+  }).format(new Date()).replace(/\//g,"-");
+
+  const url = `https://api.aladhan.com/v1/timingsByCity/${date}?city=Dhaka&country=Bangladesh&method=1`;
+
+  const response = await fetch(url);
+  if(!response.ok) throw new Error("API Error");
+
+  const result = await response.json();
+  if(result.code !== 200) throw new Error("সময় পাওয়া যায়নি");
+
+  const t = result.data.timings;
+
+  const prayers = [
+   {key:"Fajr", name:"ফজর"},
+   {key:"Dhuhr", name:"যোহর"},
+   {key:"Asr", name:"আসর"},
+   {key:"Maghrib", name:"মাগরিব"},
+   {key:"Isha", name:"এশা"}
+  ];
+
+  function formatTime(value){
+   const match = value.match(/^(\d{1,2}):(\d{2})/);
+   if(!match) return value;
+
+   let h = Number(match[1]);
+   const m = match[2];
+   const ap = h >= 12 ? "PM" : "AM";
+   h = h % 12 || 12;
+
+   return `${h}:${m} ${ap}`;
+  }
+
+  box.innerHTML = prayers.map(p => `
+   <div style="background:#ffffff18;padding:11px;border-radius:9px">
+    <b>${p.name}</b>
+    <div style="margin-top:5px">${formatTime(t[p.key])}</div>
+   </div>
+  `).join("");
+
+  if(window.dhakaPrayerTimer){
+   clearInterval(window.dhakaPrayerTimer);
+  }
+
+  function updateCountdown(){
+
+   const now = Date.now();
+
+   const parts = new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Dhaka",
+    year:"numeric",month:"2-digit",day:"2-digit"
+   }).formatToParts(new Date());
+
+   const get = type => parts.find(x => x.type === type).value;
+   const today = `${get("year")}-${get("month")}-${get("day")}`;
+
+   let next = null;
+
+   for(const p of prayers){
+    const match = t[p.key].match(/^(\d{1,2}):(\d{2})/);
+    if(!match) continue;
+
+    const h = String(Number(match[1])).padStart(2,"0");
+    const m = match[2];
+
+    const time = new Date(`${today}T${h}:${m}:00+06:00`);
+
+    if(time.getTime() > now){
+     next = {name:p.name, time};
+     break;
+    }
+   }
+
+   if(!next){
+    const match = t.Fajr.match(/^(\d{1,2}):(\d{2})/);
+    const tomorrow = new Date(Date.now() + 86400000);
+    const parts2 = new Intl.DateTimeFormat("en-CA",{
+     timeZone:"Asia/Dhaka",
+     year:"numeric",month:"2-digit",day:"2-digit"
+    }).formatToParts(tomorrow);
+
+    const get2 = type => parts2.find(x => x.type === type).value;
+    const day2 = `${get2("year")}-${get2("month")}-${get2("day")}`;
+
+    const h = String(Number(match[1])).padStart(2,"0");
+    next = {
+     name:"ফজর",
+     time:new Date(`${day2}T${h}:${match[2]}:00+06:00`)
+    };
+   }
+
+   let seconds = Math.max(0,Math.floor((next.time.getTime()-now)/1000));
+
+   const hh = String(Math.floor(seconds/3600)).padStart(2,"0");
+   const mm = String(Math.floor(seconds%3600/60)).padStart(2,"0");
+   const ss = String(seconds%60).padStart(2,"0");
+
+   const name = el("nextPrayerName");
+   const countdown = el("prayerCountdown");
+
+   if(name) name.textContent = `পরবর্তী নামাজ: ${next.name}`;
+   if(countdown) countdown.textContent = `${hh}:${mm}:${ss}`;
+  }
+
+  updateCountdown();
+  window.dhakaPrayerTimer = setInterval(updateCountdown,1000);
+
+ } catch(error) {
+  box.innerHTML = "নামাজের সময় লোড করা যায়নি। আবার চেষ্টা করুন।";
+  console.error(error);
+ }
+ }
  
 function createPanel(){
  el("panel").innerHTML=`
