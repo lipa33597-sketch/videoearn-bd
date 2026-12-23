@@ -1229,11 +1229,14 @@ async function homePanel(){
   margin-top:20px;
   padding:18px;
   border-radius:16px;
-  background:linear-gradient(135deg,#064e3b,#047857);
+  background:linear-gradient(135deg,#581c87,#7c3aed,#9333ea);
   color:white;
-  box-shadow:0 5px 18px #00000020;
+  box-shadow:0 5px 18px #7c3aed30;
+  border:1px solid #a855f755;
  ">
-  <h3 style="margin:0 0 8px">🕌 Islamic Features</h3>
+  <h3 style="margin:0 0 8px;font-size:18px">
+   🕌 Islamic Features
+  </h3>
 
   <div style="font-size:13px;opacity:.9">
    📍 Dhaka, Bangladesh
@@ -1242,15 +1245,19 @@ async function homePanel(){
   <div style="
    margin-top:15px;
    padding:15px;
-   background:#ffffff18;
+   background:#ffffff20;
+   border:1px solid #ffffff30;
    border-radius:12px;
    text-align:center;
   ">
-   <div id="nextPrayerName">পরবর্তী নামাজ</div>
+   <div id="nextPrayerName" style="font-size:14px">
+    পরবর্তী নামাজ
+   </div>
    <div id="prayerCountdown" style="
-    font-size:25px;
+    font-size:27px;
     font-weight:bold;
     margin-top:8px;
+    letter-spacing:2px;
    ">--:--:--</div>
   </div>
 
@@ -1263,12 +1270,17 @@ async function homePanel(){
    নামাজের সময় লোড হচ্ছে...
   </div>
 
-  <p style="font-size:10px;margin-top:14px;opacity:.8">
+  <p style="
+   font-size:10px;
+   margin-top:14px;
+   opacity:.8;
+   text-align:center;
+  ">
    সময় গণনাভিত্তিক; স্থানীয় মসজিদের সময়ের সঙ্গে সামান্য পার্থক্য হতে পারে।
   </p>
  </div>
 `);
- loadDhakaPrayerTimes();
+loadDhakaPrayerTimes();
 }
 
  async function loadDhakaPrayerTimes(){
