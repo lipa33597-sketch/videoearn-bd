@@ -1316,12 +1316,26 @@ async function homePanel(){
    return `${h}:${m} ${ap}`;
   }
 
-  box.innerHTML = prayers.map(p => `
+  box.innerHTML = prayers.map(p => {
+
+ const prayerTime = t[p.key];
+
+ if(!prayerTime){
+  return `
    <div style="background:#ffffff18;padding:11px;border-radius:9px">
     <b>${p.name}</b>
-    <div style="margin-top:5px">${formatTime(t[p.key])}</div>
+    <div style="margin-top:5px">সময় পাওয়া যায়নি</div>
    </div>
-  `).join("");
+  `;
+ }
+
+ return `
+  <div style="background:#ffffff18;padding:11px;border-radius:9px">
+   <b>${p.name}</b>
+   <div style="margin-top:5px">${formatTime(String(prayerTime))}</div>
+  </div>
+ `;
+}).join("");
 
   if(window.dhakaPrayerTimer){
    clearInterval(window.dhakaPrayerTimer);
