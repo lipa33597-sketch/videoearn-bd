@@ -762,7 +762,13 @@ async function openDashboard(user){
  el("menuBox").style.display="none";
 
  el("welcome").textContent="স্বাগতম, "+(account?.full_name||"Admin");
- el("roleText").textContent=isAdmin?"Administrator":(account?.role||"user");
+el("roleText").textContent=isAdmin
+ ? "Admin"
+ : normalizeRole(account?.role || "user") === "team_leader"
+   ? "Team Leader"
+   : normalizeRole(account?.role || "user") === "trainer"
+     ? "Trainer"
+     : "User";
 
  await buildTabs();
 
