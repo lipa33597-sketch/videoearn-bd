@@ -1268,6 +1268,7 @@ async function homePanel(){
   </p>
  </div>
 `);
+ loadDhakaPrayerTimes();
 }
 
  async function loadDhakaPrayerTimes(){
@@ -1288,10 +1289,14 @@ async function homePanel(){
   const url = `https://api.aladhan.com/v1/timings/${date}?latitude=23.8103&longitude=90.4125&method=1&school=1`;
 
   const response = await fetch(url);
-  if(!response.ok) throw new Error("API Error");
+  if(!response.ok) {
+ throw new Error("API Error: " + response.status);
+  }
 
   const result = await response.json();
-  if(result.code !== 200) throw new Error("সময় পাওয়া যায়নি");
+  if(result.code !== 200) {
+ throw new Error(result.status || "সময় পাওয়া যায়নি");
+  }
 
   const t = result.data.timings;
 
