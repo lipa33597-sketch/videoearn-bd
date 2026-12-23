@@ -1223,6 +1223,52 @@ async function homePanel(){
 
   </div>
  `;
+
+ el("panel").insertAdjacentHTML("beforeend", `
+ <div class="card" id="islamicFeatures" style="
+  margin-top:20px;
+  padding:18px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#064e3b,#047857);
+  color:white;
+  box-shadow:0 5px 18px #00000020;
+ ">
+  <h3 style="margin:0 0 8px">🕌 Islamic Features</h3>
+
+  <div style="font-size:13px;opacity:.9">
+   📍 Dhaka, Bangladesh
+  </div>
+
+  <div style="
+   margin-top:15px;
+   padding:15px;
+   background:#ffffff18;
+   border-radius:12px;
+   text-align:center;
+  ">
+   <div id="nextPrayerName">পরবর্তী নামাজ</div>
+   <div id="prayerCountdown" style="
+    font-size:25px;
+    font-weight:bold;
+    margin-top:8px;
+   ">--:--:--</div>
+  </div>
+
+  <div id="dhakaPrayerTimes" style="
+   display:grid;
+   grid-template-columns:1fr 1fr;
+   gap:10px;
+   margin-top:15px;
+  ">
+   নামাজের সময় লোড হচ্ছে...
+  </div>
+
+  <p style="font-size:10px;margin-top:14px;opacity:.8">
+   সময় গণনাভিত্তিক; স্থানীয় মসজিদের সময়ের সঙ্গে সামান্য পার্থক্য হতে পারে।
+  </p>
+ </div>
+`);
+
 }
  
 function createPanel(){
