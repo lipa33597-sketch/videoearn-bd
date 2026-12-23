@@ -1152,6 +1152,31 @@ async function homePanel(){
   return;
  }
 
+ el("stats").innerHTML=`
+ <div class="card" style="
+  grid-column:1/-1;
+  padding:18px;
+  background:linear-gradient(135deg,#faf5ff,#f3e8ff);
+  border:1px solid #ddd6fe;
+  border-radius:15px;
+  color:#581c87;
+ ">
+  <h3 style="margin:0 0 16px">Account Information</h3>
+
+  <div style="display:flex;justify-content:space-between;margin-bottom:13px">
+   <span>Account Status</span>
+   <strong style="color:#16a34a">
+    ${esc(String(account?.status||"Unknown").toUpperCase())}
+   </strong>
+  </div>
+
+  <div style="display:flex;justify-content:space-between">
+   <span>Account Type</span>
+   <strong>User</strong>
+  </div>
+ </div>
+`;
+
  const role=normalizeRole(account?.role);
 
  el("panel").innerHTML=`
