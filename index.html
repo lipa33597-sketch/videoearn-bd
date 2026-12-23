@@ -1286,7 +1286,7 @@ async function homePanel(){
    year:"numeric"
   }).format(new Date()).replace(/\//g,"-");
 
-  const url = `https://api.aladhan.com/v1/timingsByCity/${date}?city=Dhaka&country=Bangladesh&method=1`;
+  const url = `https://api.aladhan.com/v1/timings/${date}?latitude=23.8103&longitude=90.4125&method=1&school=1`;
 
   const response = await fetch(url);
   if(!response.ok) throw new Error("API Error");
