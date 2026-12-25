@@ -1168,7 +1168,126 @@ if(tab === "trainers"){
 
  }
 }
+
  
+// ADMIN TRAINER MANAGEMENT
+async function adminTrainerManagement(){
+
+ if(!isAdmin)return toast("Admin only");
+
+ const p=el("panel");
+ p.innerHTML="Loading Trainers...";
+
+ const {data:trainers,error}=await db
+  .from("user_accounts")
+  .select("user_id,full_name,phone,status")
+  .eq("role","trainer")
+  .order("full_name");
+
+ if(error){
+  p.innerHTML=`<div class="notice">Error: ${esc(error.message)}</div>`;
+  return;
+ }
+
+ const {data:assignments,error:assignmentError}=await db
+  .from("trainer_team_assignments")
+  .select("trainer_id,team_leader_id");
+
+ if(assignmentError){
+  p.innerHTML=`<div class="notice">Error: ${esc(assignmentError.message)}</div>`;
+  return;
+ }
+
+ const {data:leaders,error:leaderError}=await db
+  .from("user_accounts")
+  .select("user_id,full_name")
+  .eq("role","group_leader");
+
+ if(leaderError){
+  p.innerHTML=`<div class="notice">Error: ${esc(leaderError.message)}</div>`;
+  return;
+ }
+
+ const leaderMap={};
+ (leaders||[]).forEach(l=>{
+  leaderMap[l.user_id]=l.full_name;
+ });
+
+ const assignmentMap={};
+ (assignments||[]).forEach(a=>{
+  assignmentMap[a.trainer_id]=a.team_leader_id;
+ });
+
+ p.innerHTML=`
+  <div class="card">
+   <h2>Trainer Management</h2>
+   <p>Total Trainers: ${trainers.length}</p>
+
+   ${trainers.length ? trainers.map(t=>`
+    <div class="card" style="margin-top:12px">
+     <b>${esc(t.full_name||"Trainer")}</b>
+     <p>Phone: ${esc(t.phone||"Not available")}</p>
+     <p>Status: ${esc(t.status||"")}</p>
+     <p>Team Leader: ${esc(leaderMap[assignmentMap[t.user_id]]||"Not Assigned")}</p>
+
+     <button onclick="changeTrainerTeamLeader('${t.user_id}')">
+      Change Team Leader
+     </button>
+    </div>
+   `).join("") : "কোনো Trainer পাওয়া যায়নি"}
+  </div>
+ `;
+}
+
+
+// CHANGE TRAINER TEAM LEADER
+async function changeTrainerTeamLeader(trainerId){
+
+ if(!isAdmin)return toast("Admin only");
+
+ const {data:leaders,error}=await db
+  .from("user_accounts")
+  .select("user_id,full_name,phone")
+  .eq("role","group_leader")
+  .eq("status","active");
+
+ if(error)return alert(error.message);
+ if(!leaders?.length)return alert("কোনো Active Team Leader নেই");
+
+ const list=leaders.map((l,i)=>
+  `${i+1}. ${l.full_name} (${l.phone||""})`
+ ).join("\n");
+
+ const choice=prompt(
+  "নতুন Team Leader নির্বাচন করুন:\n\n"+list+"\n\nনম্বর লিখুন:"
+ );
+
+ if(choice===null)return;
+
+ const index=Number(choice)-1;
+
+ if(!Number.isInteger(index)||!leaders[index])
+  return alert("সঠিক নম্বর দিন");
+
+ const leader=leaders[index];
+
+ if(!confirm("এই Trainer-এর Team Leader পরিবর্তন করবেন?\n\n"+leader.full_name))
+  return;
+
+ const {error:rpcError}=await db.rpc(
+  "admin_change_trainer_team_leader",
+  {
+   p_trainer_id:trainerId,
+   p_team_leader_id:leader.user_id
+  }
+ );
+
+ if(rpcError)return alert(rpcError.message);
+
+ alert("Trainer-এর Team Leader পরিবর্তন সফল হয়েছে");
+ await adminTrainerManagement();
+}
+
  // USER MANAGEMENT
 async function usersPanel(){
  if(!isAdmin)return toast("Admin only");
