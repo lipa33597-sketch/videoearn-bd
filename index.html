@@ -540,6 +540,98 @@ async function changeMemberPhone(userId) {
     await usersPanel();
   }
 }
+ 
+// MEMBER TRAINER CHANGE
+async function changeMemberTrainer(memberId){
+ if(!isAdmin)return toast("Admin only");
+
+ const {data: trainers,error}=await db
+  .from("user_accounts")
+  .select("user_id,full_name,phone")
+  .eq("role","trainer")
+  .eq("status","active");
+
+ if(error)return alert(error.message);
+ if(!trainers?.length)return alert("কোনো Active Trainer নেই");
+
+ const list=trainers.map((t,i)=>
+  `${i+1}. ${t.full_name} (${t.phone})`
+ ).join("\n");
+
+ const choice=prompt(
+  "নতুন Trainer নির্বাচন করুন:\n\n"+list+"\n\nনম্বর লিখুন:"
+ );
+
+ if(!choice)return;
+
+ const index=Number(choice)-1;
+ if(!Number.isInteger(index)||!trainers[index])
+  return alert("সঠিক নম্বর দিন");
+
+ const trainer=trainers[index];
+
+ if(!confirm(`${trainer.full_name}-কে Trainer হিসেবে নির্বাচন করবেন?`))
+  return;
+
+ const {data,error:rpcError}=await db.rpc(
+  "admin_change_member_trainer",
+  {
+   p_member_id:memberId,
+   p_trainer_id:trainer.user_id
+  }
+ );
+
+ if(rpcError)return alert(rpcError.message);
+
+ alert("Member-এর Trainer পরিবর্তন সফল হয়েছে");
+ await usersPanel();
+}
+
+// MEMBER TEAM LEADER CHANGE
+async function changeMemberTeamLeader(memberId){
+ if(!isAdmin)return toast("Admin only");
+
+ const {data:leaders,error}=await db
+  .from("user_accounts")
+  .select("user_id,full_name,phone")
+  .eq("role","group_leader")
+  .eq("status","active");
+
+ if(error)return alert(error.message);
+ if(!leaders?.length)return alert("কোনো Active Team Leader নেই");
+
+ const list=leaders.map((t,i)=>
+  `${i+1}. ${t.full_name} (${t.phone})`
+ ).join("\n");
+
+ const choice=prompt(
+  "নতুন Team Leader নির্বাচন করুন:\n\n"+list+"\n\nনম্বর লিখুন:"
+ );
+
+ if(!choice)return;
+
+ const index=Number(choice)-1;
+ if(!Number.isInteger(index)||!leaders[index])
+  return alert("সঠিক নম্বর দিন");
+
+ const leader=leaders[index];
+
+ if(!confirm(`${leader.full_name}-কে Team Leader হিসেবে নির্বাচন করবেন?`))
+  return;
+
+ const {data,error:rpcError}=await db.rpc(
+  "admin_change_member_team_leader",
+  {
+   p_member_id:memberId,
+   p_team_leader_id:leader.user_id
+  }
+ );
+
+ if(rpcError)return alert(rpcError.message);
+
+ alert("Member-এর Team Leader পরিবর্তন সফল হয়েছে");
+ await usersPanel();
+}
 
 // পাসওয়ার্ড পরিবর্তন
 async function changeMemberPassword(userId) {
