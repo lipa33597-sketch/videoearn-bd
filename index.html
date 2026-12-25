@@ -1128,27 +1128,85 @@ async function toggleHeaderBalance(){
  },3000);
 }
 
-async function homePanel(){
 
  if(isAdmin){
-  el("stats").innerHTML=`
+  el("stats").innerHTML = `
    <div class="stat">Role<strong>Admin</strong></div>
-   <div class="stat">Status<strong>ADMIN</strong></div>
+   <div class="stat">Status<strong>MAIN ADMIN</strong></div>
   `;
-  el("panel").innerHTML=`
+
+  const panel = el("panel");
+  panel.innerHTML = `
    <h2>Admin Dashboard</h2>
-   <p>সকল User ID, ভিডিও এবং Withdrawal পরিচালনা করুন।</p>
-    `;
-  el("panel").innerHTML += `
-    <div style="margin-top:20px">
-      <button onclick="alert('Button Working'); adminTraining()"
-        style="width:100%;padding:14px;background:#2563eb;color:white;border:0;border-radius:10px;font-weight:bold">
-        Training Management
-      </button>
-    </div>
+   <p>Video Earn BD-এর সকল কার্যক্রম এক জায়গা থেকে পরিচালনা করুন।</p>
+
+   <div id="adminDashboardStats"
+    style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0">
+    <div class="stat">Loading...<strong>...</strong></div>
+   </div>
+
+   <h3>Management Center</h3>
+   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <button onclick="showTab('users')" style="padding:14px;background:#2563eb;color:white;border:0;border-radius:10px;font-weight:bold">Member Management</button>
+    <button onclick="showTab('trainers')" style="padding:14px;background:#7c3aed;color:white;border:0;border-radius:10px;font-weight:bold">Trainer & Team</button>
+    <button onclick="showTab('videos')" style="padding:14px;background:#0891b2;color:white;border:0;border-radius:10px;font-weight:bold">Video Management</button>
+    <button onclick="showTab('quiz')" style="padding:14px;background:#9333ea;color:white;border:0;border-radius:10px;font-weight:bold">Quiz Management</button>
+    <button onclick="showTab('withdrawals')" style="padding:14px;background:#16a34a;color:white;border:0;border-radius:10px;font-weight:bold">Withdrawal Management</button>
+    <button onclick="showTab('settings')" style="padding:14px;background:#475569;color:white;border:0;border-radius:10px;font-weight:bold">Website Settings</button>
+   </div>
   `;
+
+  try {
+   const results = await Promise.all([
+    db.from("user_accounts").select("role,status"),
+    db.from("wallet_balances").select("balance"),
+    db.from("withdrawal_requests").select("amount").eq("status","pending"),
+    db.from("video_tasks").select("id,is_active")
+   ]);
+
+   for(const result of results){
+    if(result.error) throw result.error;
+   }
+
+   const accounts = results[0].data || [];
+   const wallets = results[1].data || [];
+   const withdrawals = results[2].data || [];
+   const videos = results[3].data || [];
+
+   const active = accounts.filter(x => x.status === "active").length;
+   const pending = accounts.filter(x => x.status === "pending").length;
+   const users = accounts.filter(x => x.role === "user" && x.status === "active").length;
+   const trainers = accounts.filter(x => x.role === "trainer" && x.status === "active").length;
+   const leaders = accounts.filter(x => x.role === "group_leader" && x.status === "active").length;
+   const walletTotal = wallets.reduce((sum,x) => sum + Number(x.balance || 0),0);
+   const videoActive = videos.filter(x => x.is_active).length;
+
+   const cards = [
+    ["Active Members",active],
+    ["Pending Members",pending],
+    ["Active Users",users],
+    ["Trainers",trainers],
+    ["Team Leaders",leaders],
+    ["Wallet Balance","৳"+walletTotal.toLocaleString("en-IN")],
+    ["Pending Withdrawals",withdrawals.length],
+    ["Active Videos",videoActive+"/"+videos.length]
+   ];
+
+   el("adminDashboardStats").innerHTML = cards.map(([name,value]) => `
+    <div class="stat" style="padding:14px;border-radius:12px">
+     ${name}
+     <strong style="display:block;font-size:22px;margin-top:8px">${value}</strong>
+    </div>
+   `).join("");
+
+  } catch(error) {
+   el("adminDashboardStats").innerHTML =
+    `<div class="notice" style="grid-column:1/-1">Dashboard data load failed: ${esc(error.message || error)}</div>`;
+  }
+
   return;
  }
+
 
  el("stats").innerHTML=`
  <div class="card" style="
