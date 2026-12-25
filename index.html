@@ -464,6 +464,107 @@ const SUPABASE_URL="https://vhsnolqusujvskkmkmhf.supabase.co";
 const SUPABASE_KEY="sb_publishable_65k_izKJDfQMDR3YAUS9Ug_gG2MVi2H";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+ // ADMIN MEMBER MANAGEMENT API
+
+async function callMemberAdminAPI(payload) {
+  if (!isAdmin) {
+    alert("শুধু Main Admin এই কাজ করতে পারবেন।");
+    return null;
+  }
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Admin login session পাওয়া যায়নি।");
+    }
+
+    const { data, error } = await db.functions.invoke(
+      "admin-manage-member",
+      {
+        body: payload
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success) {
+      throw new Error(data?.error || "পরিবর্তন সফল হয়নি।");
+    }
+
+    return data;
+
+  } catch (error) {
+    alert("সমস্যা: " + (error.message || error));
+    return null;
+  }
+}
+
+// নাম পরিবর্তন
+async function editMemberInfo(userId) {
+  const name = prompt("নতুন নাম লিখুন:");
+  if (!name || !name.trim()) return;
+
+  const result = await callMemberAdminAPI({
+    user_id: userId,
+    full_name: name.trim()
+  });
+
+  if (result) {
+    alert("মেম্বারের নাম পরিবর্তন সফল হয়েছে।");
+    await usersPanel();
+  }
+}
+
+// ফোন নম্বর পরিবর্তন
+async function changeMemberPhone(userId) {
+  const phone = prompt("নতুন ১১ সংখ্যার ফোন নম্বর লিখুন:");
+  if (!phone) return;
+
+  if (!/^01[3-9]\d{8}$/.test(phone.trim())) {
+    alert("সঠিক বাংলাদেশি ফোন নম্বর দিন।");
+    return;
+  }
+
+  if (!confirm("আপনি কি এই মেম্বারের Login নম্বর পরিবর্তন করতে চান?")) {
+    return;
+  }
+
+  const result = await callMemberAdminAPI({
+    user_id: userId,
+    phone: phone.trim()
+  });
+
+  if (result) {
+    alert("ফোন ও Login Email পরিবর্তন সফল হয়েছে।");
+    await usersPanel();
+  }
+}
+
+// পাসওয়ার্ড পরিবর্তন
+async function changeMemberPassword(userId) {
+  const password = prompt("নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৮ অক্ষর):");
+  if (!password) return;
+
+  if (password.length < 8) {
+    alert("পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+    return;
+  }
+
+  if (!confirm("আপনি কি এই মেম্বারের পাসওয়ার্ড পরিবর্তন করতে চান?")) {
+    return;
+  }
+
+  const result = await callMemberAdminAPI({
+    user_id: userId,
+    password: password
+  });
+
+  if (result) {
+    alert("পাসওয়ার্ড পরিবর্তন সফল হয়েছে।");
+  }
+}
+
 let currentUser=null,account=null,isAdmin=false,currentTab="home";
 let cachedUsers=[],cachedVideos=[];
  let videoPage = 0;
