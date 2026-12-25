@@ -1125,9 +1125,10 @@ async function toggleHeaderBalance(){
  balanceTimer = setTimeout(()=>{
   btn.dataset.showing = "no";
   btn.innerHTML = "৳ Balance";
- },3000);
+  },3000);
 }
 
+async function homePanel(){
 
  if(isAdmin){
   el("stats").innerHTML = `
