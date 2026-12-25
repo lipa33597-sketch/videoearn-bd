@@ -1115,6 +1115,7 @@ if(tab === "trainers"){
   if(tab === "home") return await homePanel();
   if(tab === "create") return createPanel();
   if(tab === "users") return await usersPanel();
+  if(tab === "trainermanage") return await adminTrainerManagement();
   if(tab === "videos") return isAdmin ? await adminVideos() : await userVideos();
   if(tab === "quiz") return await adminQuiz();
   if(tab === "wallet") return await walletPanel();
