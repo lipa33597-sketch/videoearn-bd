@@ -1144,6 +1144,9 @@ function renderUsers(rows){
    <button onclick="adjustUserBalance('${u.user_id}','deduct')">− Deduct</button>
   </td>
   <td>
+   <button onclick="editMemberInfo('${u.user_id}')">Edit Name</button>
+   <button onclick="changeMemberPhone('${u.user_id}')">Change Phone</button>
+   <button onclick="changeMemberPassword('${u.user_id}')">Change Password</button>
    ${u.status==="active"
     ? `<button onclick="changeStatus('${u.user_id}','inactive')">Inactive</button>`
     : `<button onclick="changeStatus('${u.user_id}','active')">Active</button>`
