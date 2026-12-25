@@ -1733,43 +1733,70 @@ async function changeStatus(uid, status){
  await usersPanel();
 }
 
-// ADMIN BALANCE CONTROL
-async function adjustUserBalance(userId,action){
- if(!isAdmin)return toast("Admin only");
 
- let amount=0;
+// ADMIN BALANCE CONTROL - LEDGER SAFE
+async function adjustUserBalance(userId, action) {
+  if (!isAdmin) return toast("Admin only");
 
- if(["add","deduct","set"].includes(action)){
-  amount=Number(prompt("টাকার পরিমাণ লিখুন:"));
-
-  if(!Number.isFinite(amount)||amount<0){
-   return alert("সঠিক টাকার পরিমাণ দিন।");
+  if (!["check", "add", "deduct"].includes(action)) {
+    return alert(
+      "Set/Delete আপাতত বন্ধ। Transaction Correction System চালু হওয়ার পর ব্যবহার করা যাবে।"
+    );
   }
- }
 
- const labels={
-  check:"ব্যালেন্স দেখুন",
-  add:"ব্যালেন্স যোগ",
-  deduct:"ব্যালেন্স কমানো",
-  set:"ব্যালেন্স নির্ধারণ",
-  delete:"ব্যালেন্স শূন্য করা"
- };
+  if (action === "check") {
+    const { data, error } = await db
+      .from("wallet_balances")
+      .select("balance")
+      .eq("user_id", userId)
+      .maybeSingle();
 
- if(!confirm("আপনি কি "+labels[action]+" করতে চান?"))return;
+    if (error) return alert("সমস্যা হয়েছে: " + error.message);
 
- const {data,error}=await db.rpc("admin_manage_wallet_balance",{
-  p_user_id:userId,
-  p_action:action,
-  p_amount:amount
- });
+    alert("বর্তমান ব্যালেন্স: " + (data?.balance ?? 0) + " টাকা");
+    return;
+  }
 
- if(error){
-  alert("সমস্যা হয়েছে: "+error.message);
-  return;
- }
+  const amount = Number(prompt("টাকার পরিমাণ লিখুন:"));
 
- alert("বর্তমান ব্যালেন্স: "+data.balance+" টাকা");
- await usersPanel();
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return alert("সঠিক টাকার পরিমাণ দিন।");
+  }
+
+  const labels = {
+    add: "ব্যালেন্স যোগ",
+    deduct: "ব্যালেন্স কমানো"
+  };
+
+  const description = prompt(
+    "লেনদেনের কারণ লিখুন:",
+    "Admin balance adjustment"
+  );
+
+  if (!description || !description.trim()) {
+    return alert("লেনদেনের কারণ লিখতে হবে।");
+  }
+
+  if (!confirm(
+    "আপনি কি " + labels[action] + " করতে চান?\n\n" +
+    "পরিমাণ: " + amount + " টাকা\n" +
+    "কারণ: " + description
+  )) return;
+
+  const { data, error } = await db.rpc("admin_adjust_wallet", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_action: action,
+    p_description: description.trim()
+  });
+
+  if (error) {
+    alert("সমস্যা হয়েছে: " + error.message);
+    return;
+  }
+
+  alert("সফল হয়েছে। বর্তমান ব্যালেন্স: " + data.new_balance + " টাকা");
+  await usersPanel();
 }
 
 function filterUsers(){
