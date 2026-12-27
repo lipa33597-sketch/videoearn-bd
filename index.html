@@ -1607,73 +1607,93 @@ async function homePanel(){
  const role=normalizeRole(account?.role);
 
  el("panel").innerHTML=`
-  <div class="user-option-grid">
+ <div class="user-option-grid">
 
-   <div class="user-option video-option" onclick="showTab('videos')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8">
-     <rect x="3" y="5" width="18" height="14" rx="3"/>
-     <path d="m10 9 5 3-5 3z"/>
-    </svg>
-    <b>Video Income </b>
-   </div>
-
-   <div class="user-option" onclick="openGmailConnect()">
-    <img src="https://cdn.simpleicons.org/gmail/EA4335" alt="Gmail Logo">
-    <b>Gmail</b>
-   </div>
-
-   <div class="user-option">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-     <path d="M3 7l9-4 9 4-9 4-9-4z"/>
-     <path d="M3 7v10l9 4 9-4V7"/>
-     <path d="M12 11v10"/>
-    </svg>
-    <b>Product</b>
-   </div>
-
-   <div class="user-option" onclick="openSupport()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-     <path d="M3 13v-2a9 9 0 0118 0v2"/>
-     <rect x="2" y="12" width="5" height="8" rx="2"/>
-     <rect x="17" y="12" width="5" height="8" rx="2"/>
-    </svg>
-    <b>Support</b>
-   </div>
-
-   <div class="user-option" onclick="openTraining()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-     <rect x="3" y="4" width="18" height="16" rx="2"/>
-     <path d="m10 9 5 3-5 3z"/>
-    </svg>
-    <b>Training</b>
-   </div>
-
-   <div class="user-option">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-     <path d="M3 7h18l-2 14H5L3 7z"/>
-     <path d="M8 9V6a4 4 0 018 0v3"/>
-    </svg>
-    <b>My Orders</b>
-   </div>
-
-   <div class="user-option" onclick="showTab('wallet')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8">
-     <rect x="2" y="5" width="20" height="15" rx="3"/>
-     <path d="M16 12h.01M2 9h20"/>
-    </svg>
-    <b>My Wallet</b>
-   </div>
-
-   <div class="user-option" onclick="showTab('profile')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-     <circle cx="12" cy="8" r="4"/>
-     <path d="M4 21a8 8 0 0116 0"/>
-    </svg>
-    <b>My Profile</b>
-   </div>
-
+  <div class="user-option video-option" onclick="showTab('videos')">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8">
+    <rect x="3" y="5" width="18" height="14" rx="3"/>
+    <path d="m10 9 5 3-5 3z"/>
+   </svg>
+   <b>Video Income</b>
   </div>
- `;
+
+  <div class="user-option" onclick="openGmailConnect()">
+   <img src="https://cdn.simpleicons.org/gmail/EA4335" alt="Gmail">
+   <b>Gmail Logo</b>
+  </div>
+
+  <div class="user-option" onclick="openGmailConnect()">
+   <span>📧</span>
+   <b>Gmail</b>
+  </div>
+
+  <div class="user-option">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+    <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+    <path d="M3 7v10l9 4 9-4V7"/>
+    <path d="M12 11v10"/>
+   </svg>
+   <b>Product</b>
+  </div>
+
+  <div class="user-option" onclick="openSupport()">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+    <path d="M3 13v-2a9 9 0 0118 0v2"/>
+    <rect x="2" y="12" width="5" height="8" rx="2"/>
+    <rect x="17" y="12" width="5" height="8" rx="2"/>
+   </svg>
+   <b>Support</b>
+  </div>
+
+  <div class="user-option" onclick="openTraining()">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+    <rect x="3" y="4" width="18" height="16" rx="2"/>
+    <path d="m10 9 5 3-5 3z"/>
+   </svg>
+   <b>Training</b>
+  </div>
+
+  <div class="user-option">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+    <path d="M3 7h18l-2 14H5L3 7z"/>
+    <path d="M8 9V6a4 4 0 018 0v3"/>
+   </svg>
+   <b>My Orders</b>
+  </div>
+
+  <div class="user-option" onclick="showTab('wallet')">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8">
+    <rect x="2" y="5" width="20" height="15" rx="3"/>
+    <path d="M16 12h.01M2 9h20"/>
+   </svg>
+   <b>My Wallet</b>
+  </div>
+
+  <div class="user-option" onclick="showTab('profile')">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21a8 8 0 0116 0"/>
+   </svg>
+   <b>My Profile</b>
+  </div>
+
+  <div class="user-option" onclick="openTaskPage('pen_packing')">
+   <span>🖊️</span>
+   <b>কলম প্যাকিং</b>
+  </div>
+
+  <div class="user-option" onclick="openTaskPage('typing_job')">
+   <span>⌨️</span>
+   <b>Typing Job</b>
+  </div>
+
+  <div class="user-option" onclick="openTaskPage('bead_work')">
+   <span>📿</span>
+   <b>পুঁতি বসানোর কাজ</b>
+  </div>
+
+ </div>
+`;
 
  el("panel").insertAdjacentHTML("beforeend", `
  <div class="card" id="islamicFeatures" style="
