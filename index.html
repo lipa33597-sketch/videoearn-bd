@@ -528,7 +528,7 @@ async function changeMainAdminPassword(){
   }
 
   const {data,error} = await db.functions.invoke(
-    "change-main-admin-password",
+  "change-main-admin-password-",
     {
       body:{
         current_password:currentPassword,
