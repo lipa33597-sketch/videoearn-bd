@@ -3888,13 +3888,29 @@ async function saveProfile(){
  toast("Profile Updated");
 }
 
+
 // SETTINGS
 function settingsPanel(){
  if(!isAdmin)return toast("Admin only");
+
  el("panel").innerHTML=`
  <h2>Admin Settings</h2>
+
  <p>Referral Bonus ও অন্যান্য System Settings নিরাপদ Admin-only Database Function দিয়ে পরিচালনা করতে হবে।</p>
- <div class="notice">Database schema যাচাই না করে Settings পরিবর্তনের ব্যবস্থা চালু করা হয়নি।</div>`;
+
+ <div class="notice">
+  Database schema যাচাই না করে Settings পরিবর্তনের ব্যবস্থা চালু করা হয়নি।
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <h3>🔐 Admin Security</h3>
+  <p>Main Admin Login Password পরিবর্তন করুন।</p>
+
+  <button onclick="changeMainAdminPassword()">
+   Change Admin Password
+  </button>
+ </div>
+ `;
 }
 
 // SESSION
