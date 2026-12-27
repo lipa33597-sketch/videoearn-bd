@@ -4383,59 +4383,6 @@ async function openTaskPage(taskType) {
   const panel = el("panel");
 
   panel.innerHTML = `
-    <div class="card">
-      <p>রেফারেল যাচাই হচ্ছে...</p>
-    </div>
-  `;
-
-  try {
-    const { data, error } = await db.rpc(
-      "get_my_referral_summary"
-    );
-
-    if (error) throw error;
-
-    const active = Number(data?.active_referrals || 0);
-    const remaining = Math.max(0, 5 - active);
-    const percent = Math.min(100, active / 5 * 100);
-
-    panel.innerHTML = `
-      <div class="card" style="padding:18px">
-
-        <button onclick="homePanel()">
-          ← ফিরে যান
-        </button>
-
-        <h2 style="color:#173b70;margin-top:20px">
-          ${TASK_NAMES[taskType]}
-        </h2>
-
-        <h3>আপনার Active Referral</h3>
-
-        <h2 style="color:#16a34a">
-          ${active} / 5
-        </h2>
-
-        <div style="
-          width:100%;
-          height:12px;
-          background:#e5e7eb;
-          border-radius:20px;
-          overflow:hidden;
-        ">
-          <div style="
-            width:${percent}%;
-            height:100%;
-            background:#16a34a;
-            border-radius:20px;
-async function openTaskPage(taskType) {
-  if (!TASK_NAMES[taskType]) {
-    return toast("ভুল কাজ নির্বাচন হয়েছে");
-  }
-
-  const panel = el("panel");
-
-  panel.innerHTML = `
     <div class="card" style="padding:18px">
       <p>Active Referral যাচাই হচ্ছে...</p>
     </div>
