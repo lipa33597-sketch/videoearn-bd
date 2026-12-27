@@ -1608,6 +1608,8 @@ async function homePanel(){
 
  el("panel").innerHTML=`
  <div class="user-option-grid">
+el("panel").innerHTML=`
+ <div class="user-option-grid">
 
   <div class="user-option video-option" onclick="showTab('videos')">
    <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8">
@@ -1617,9 +1619,19 @@ async function homePanel(){
    <b>Video Income</b>
   </div>
 
-  <div class="user-option" onclick="openGmailConnect()">
-   <img src="https://cdn.simpleicons.org/gmail/EA4335" alt="Gmail">
-   <b>Gmail Logo</b>
+  <div class="user-option" onclick="openTaskPage('pen_packing')">
+   <span>🖊️</span>
+   <b>কলম প্যাকিং</b>
+  </div>
+
+  <div class="user-option" onclick="openTaskPage('typing_job')">
+   <span>⌨️</span>
+   <b>Typing Job</b>
+  </div>
+
+  <div class="user-option" onclick="openTaskPage('bead_work')">
+   <span>📿</span>
+   <b>পুঁতি বসানোর কাজ</b>
   </div>
 
   <div class="user-option" onclick="openGmailConnect()">
@@ -1634,15 +1646,6 @@ async function homePanel(){
     <path d="M12 11v10"/>
    </svg>
    <b>Product</b>
-  </div>
-
-  <div class="user-option" onclick="openSupport()">
-   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
-    <path d="M3 13v-2a9 9 0 0118 0v2"/>
-    <rect x="2" y="12" width="5" height="8" rx="2"/>
-    <rect x="17" y="12" width="5" height="8" rx="2"/>
-   </svg>
-   <b>Support</b>
   </div>
 
   <div class="user-option" onclick="openTraining()">
@@ -1677,19 +1680,13 @@ async function homePanel(){
    <b>My Profile</b>
   </div>
 
-  <div class="user-option" onclick="openTaskPage('pen_packing')">
-   <span>🖊️</span>
-   <b>কলম প্যাকিং</b>
-  </div>
-
-  <div class="user-option" onclick="openTaskPage('typing_job')">
-   <span>⌨️</span>
-   <b>Typing Job</b>
-  </div>
-
-  <div class="user-option" onclick="openTaskPage('bead_work')">
-   <span>📿</span>
-   <b>পুঁতি বসানোর কাজ</b>
+  <div class="user-option" onclick="openSupport()">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8">
+    <path d="M3 13v-2a9 9 0 0118 0v2"/>
+    <rect x="2" y="12" width="5" height="8" rx="2"/>
+    <rect x="17" y="12" width="5" height="8" rx="2"/>
+   </svg>
+   <b>Support</b>
   </div>
 
  </div>
