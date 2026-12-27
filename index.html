@@ -500,6 +500,54 @@ async function callMemberAdminAPI(payload) {
   }
 }
 
+ // MAIN ADMIN PASSWORD CHANGE
+
+async function changeMainAdminPassword(){
+  if(!isAdmin){
+    return alert("শুধু Main Admin অনুমোদিত।");
+  }
+
+  const currentPassword = prompt("বর্তমান Admin Password লিখুন:");
+  if(!currentPassword) return;
+
+  const newPassword = prompt("নতুন Admin Password লিখুন (কমপক্ষে ১৩ অক্ষর):");
+  if(!newPassword) return;
+
+  if(newPassword.length <= 12){
+    return alert("Admin Password কমপক্ষে ১৩ অক্ষরের হতে হবে।");
+  }
+
+  const confirmPassword = prompt("নতুন Password আবার লিখুন:");
+
+  if(newPassword !== confirmPassword){
+    return alert("নতুন Password দুটি মিলেনি।");
+  }
+
+  if(!confirm("আপনি কি Main Admin Password পরিবর্তন করতে চান?")){
+    return;
+  }
+
+  const {data,error} = await db.functions.invoke(
+    "change-main-admin-password",
+    {
+      body:{
+        current_password:currentPassword,
+        new_password:newPassword
+      }
+    }
+  );
+
+  if(error){
+    return alert("সমস্যা: "+error.message);
+  }
+
+  if(!data?.success){
+    return alert(data?.error || "Password পরিবর্তন হয়নি।");
+  }
+
+  alert("Main Admin Password সফলভাবে পরিবর্তন হয়েছে।");
+}
+
 // নাম পরিবর্তন
 async function editMemberInfo(userId) {
   const name = prompt("নতুন নাম লিখুন:");
