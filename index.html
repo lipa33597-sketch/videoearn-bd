@@ -4428,68 +4428,112 @@ async function openTaskPage(taskType) {
             height:100%;
             background:#16a34a;
             border-radius:20px;
-          "></div>
-        </div>
+async function openTaskPage(taskType) {
+  if (!TASK_NAMES[taskType]) {
+    return toast("ভুল কাজ নির্বাচন হয়েছে");
+  }
+
+  const panel = el("panel");
+
+  panel.innerHTML = `
+    <div class="card" style="padding:18px">
+      <p>Active Referral যাচাই হচ্ছে...</p>
+    </div>
+  `;
+
+  try {
+    const { data, error } = await db.rpc(
+      "get_my_referral_summary"
+    );
+
+    if (error) throw error;
+
+    const active = Number(data?.active_referrals || 0);
+    const remaining = Math.max(0, 5 - active);
+    const percent = Math.min(100, active / 5 * 100);
+
+    const taskName = TASK_NAMES[taskType];
+
+    panel.innerHTML = `
+      <div class="card" style="padding:18px">
+
+        <button onclick="homePanel()">← ফিরে যান</button>
 
         ${
           active < 5
           ? `
+            <h3 style="color:#173b70;margin-top:22px">
+              ${taskName}
+            </h3>
+
+            <p>
+              আপনার যখন ৫টি আইডি অ্যাক্টিভ হবে তখন আপনি
+              ${taskName} কাজ করতে পারবেন।
+            </p>
+
+            <p>
+              আপনার রেফারেলে কমপক্ষে ৫টি আইডি অ্যাক্টিভ হলেই
+              ${taskName} অর্ডার ফরম স্বয়ংক্রিয়ভাবে খুলে যাবে।
+            </p>
+
+            <h3>অ্যাক্টিভ রেফারেল অগ্রগতি</h3>
+
+            <h2 style="color:#16a34a">
+              ${active} / 5 টি
+            </h2>
+
+            <div style="
+              width:100%;
+              height:12px;
+              background:#e5e7eb;
+              border-radius:20px;
+              overflow:hidden;
+            ">
+              <div style="
+                width:${percent}%;
+                height:100%;
+                background:#16a34a;
+                border-radius:20px;
+              "></div>
+            </div>
+
             <p style="color:#dc2626;margin-top:15px">
-              অর্ডার করতে আরও ${remaining} জন Active Referral প্রয়োজন।
+              আর মাত্র ${remaining}টি আইডি অ্যাক্টিভ হলেই
+              ${taskName} অর্ডার করতে পারবেন!
             </p>
           `
           : `
-            <p style="color:#16a34a;margin-top:15px">
-              আপনি অর্ডার করার যোগ্য।
-            </p>
+            <h2 style="color:#16a34a;margin-top:20px">
+              কাজের জন্য আবেদন করুন
+            </h2>
+
+            <p>${taskName}</p>
 
             <form onsubmit="submitTaskOrder(event,'${taskType}')">
 
               <label>আপনার নাম</label>
-              <input
-                id="taskFullName"
-                required
+              <input id="taskFullName" required
                 placeholder="সম্পূর্ণ নাম"
-                style="width:100%;padding:12px;margin:8px 0"
-              >
+                style="width:100%;padding:12px;margin:8px 0">
 
               <label>মোবাইল নম্বর</label>
-              <input
-                id="taskPhone"
-                type="tel"
-                required
+              <input id="taskPhone" type="tel" required
                 placeholder="01XXXXXXXXX"
-                style="width:100%;padding:12px;margin:8px 0"
-              >
+                style="width:100%;padding:12px;margin:8px 0">
 
               <label>সম্পূর্ণ ঠিকানা</label>
-              <textarea
-                id="taskAddress"
-                required
+              <textarea id="taskAddress" required
                 placeholder="আপনার ঠিকানা লিখুন"
-                style="width:100%;padding:12px;margin:8px 0"
-              ></textarea>
+                style="width:100%;padding:12px;margin:8px 0"></textarea>
 
               <label>অতিরিক্ত তথ্য (ঐচ্ছিক)</label>
-              <textarea
-                id="taskNote"
+              <textarea id="taskNote"
                 placeholder="কিছু বলার থাকলে লিখুন"
-                style="width:100%;padding:12px;margin:8px 0"
-              ></textarea>
+                style="width:100%;padding:12px;margin:8px 0"></textarea>
 
-              <button
-                type="submit"
-                style="
-                  width:100%;
-                  padding:13px;
-                  background:#16a34a;
-                  color:white;
-                  border:0;
-                  border-radius:10px;
-                  margin-top:12px;
-                "
-              >
-                অর্ডার জমা দিন
+              <button type="submit"
+                style="width:100%;padding:13px;background:#16a34a;color:white;border:0;border-radius:10px;margin-top:12px">
+                আবেদন জমা দিন
               </button>
 
             </form>
