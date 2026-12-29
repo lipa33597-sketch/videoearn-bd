@@ -868,7 +868,7 @@ el("passwordError").style.display = "none";
   await db.auth.signOut();
   return toast("আপনার Account এই Login Role-এর নয়!");
  }
- await openDashboard(user);
+ await openDashboard(user, profile, admin);
 }
 
 window.login = login;
