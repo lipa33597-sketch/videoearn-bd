@@ -3957,7 +3957,24 @@ function settingsPanel(){
 async function restoreSession(){
  const {data,error}=await db.auth.getSession();
  if(error)return toast(error.message);
- if(data.session?.user)await openDashboard(data.session.user);
+
+ const user=data.session?.user;
+ if(!user)return;
+
+ const admin=await checkAdmin(user.id);
+
+ const {data:profile,error:profileError}=await db
+  .from("user_accounts")
+  .select("*")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(profileError){
+  await db.auth.signOut();
+  return toast(profileError.message);
+ }
+
+ await openDashboard(user,profile,admin);
 }
 
 db.auth.onAuthStateChange((event,session)=>{
