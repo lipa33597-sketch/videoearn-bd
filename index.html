@@ -994,7 +994,7 @@ function scheduleUserMidnightLogout(){
    bdNow.getUTCDate() + 1
   ) - 6 * 60 * 60 * 1000;
 
- const delay = nextMidnight - now;
+ const delay = 60 * 1000;
 
  userMidnightLogoutTimer = setTimeout(async ()=>{
   await db.auth.signOut();
