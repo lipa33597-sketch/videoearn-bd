@@ -967,10 +967,10 @@ async function checkAdmin(uid){
  if(error){console.error("Admin check error:",error);return false;}
  return data===true;
 }
+
+let userMidnightLogoutTimer = null;
  
 async function openDashboard(user, profile, admin){
-
- let userMidnightLogoutTimer = null;
 
 function scheduleUserMidnightLogout(){
 
