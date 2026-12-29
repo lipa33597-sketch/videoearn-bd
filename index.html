@@ -969,8 +969,6 @@ async function checkAdmin(uid){
 }
 
 let userMidnightLogoutTimer = null;
- 
-async function openDashboard(user, profile, admin){
 
 function scheduleUserMidnightLogout(){
 
@@ -1000,15 +998,14 @@ function scheduleUserMidnightLogout(){
   await db.auth.signOut();
  }, delay);
 }
- 
+
+ async function openDashboard(user, profile, admin){
  currentUser=user;
 isAdmin=admin;
 account=profile;
 
 scheduleUserMidnightLogout();
  
- scheduleUserMidnightLogout();
-
  if(!isAdmin&&!account){
   toast("Account record পাওয়া যায়নি। Admin-এর সাথে যোগাযোগ করুন।");
   return;
