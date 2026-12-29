@@ -969,6 +969,38 @@ async function checkAdmin(uid){
 }
  
 async function openDashboard(user){
+
+ let userMidnightLogoutTimer = null;
+
+function scheduleUserMidnightLogout(){
+
+ if(isAdmin || !account) return;
+
+ const role = normalizeRole(account.role || "user");
+
+ if(role !== "user") return;
+
+ if(userMidnightLogoutTimer){
+  clearTimeout(userMidnightLogoutTimer);
+ }
+
+ const now = Date.now();
+ const bdNow = new Date(now + 6 * 60 * 60 * 1000);
+
+ const nextMidnight =
+  Date.UTC(
+   bdNow.getUTCFullYear(),
+   bdNow.getUTCMonth(),
+   bdNow.getUTCDate() + 1
+  ) - 6 * 60 * 60 * 1000;
+
+ const delay = nextMidnight - now;
+
+ userMidnightLogoutTimer = setTimeout(async ()=>{
+  await db.auth.signOut();
+ }, delay);
+}
+ 
  currentUser=user;
  isAdmin=await checkAdmin(user.id);
 
@@ -981,6 +1013,8 @@ async function openDashboard(user){
  }
 
  account=data;
+ 
+ scheduleUserMidnightLogout();
 
  if(!isAdmin&&!account){
   toast("Account record পাওয়া যায়নি। Admin-এর সাথে যোগাযোগ করুন।");
