@@ -968,7 +968,7 @@ async function checkAdmin(uid){
  return data===true;
 }
  
-async function openDashboard(user){
+async function openDashboard(user, profile, admin){
 
  let userMidnightLogoutTimer = null;
 
@@ -1002,17 +1002,10 @@ function scheduleUserMidnightLogout(){
 }
  
  currentUser=user;
- isAdmin=await checkAdmin(user.id);
+isAdmin=admin;
+account=profile;
 
- const {data,error}=await db.from("user_accounts")
-  .select("*").eq("user_id",user.id).maybeSingle();
-
- if(error){
-  toast("Account Error: "+error.message);
-  return;
- }
-
- account=data;
+scheduleUserMidnightLogout();
  
  scheduleUserMidnightLogout();
 
